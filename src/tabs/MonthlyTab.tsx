@@ -7,7 +7,7 @@ export function MonthlyTab() {
   return (
     <div className="space-y-6 animate-fade-in">
       <Section title="Помесячный расчёт — выручка, СС, маржа, результат" accent="monthly"
-        description="Реализация молока за январь–декабрь взята из голубой модели. Себестоимость молока за месяц = удельная СС по УПР2 × реализация месяца.">
+        description="Реализация молока взята из голубой модели с уточнением ноября. Себестоимость молока за месяц = удельная СС по УПР2 × реализация месяца.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">

@@ -8,26 +8,31 @@ import {
 } from "@/store/model";
 
 describe("green model source reconciliation", () => {
-  it("matches full-year milk volume and revenue from the blue model and keeps the UPR2 unit cost", () => {
+  it("matches the updated full-year milk volume and revenue and keeps the UPR2 unit cost", () => {
     const result = calculate(useModel.getState());
 
-    expect(result.total_volume_kg).toBeCloseTo(35_960_568.157, 3);
-    expect(result.total_production_kg).toBeCloseTo(36_882_634.00717949, 3);
-    expect(result.revenue_milk_total).toBeCloseTo(1_359_646_377.02, 2);
+    expect(result.total_volume_kg).toBeCloseTo(36_054_954.157, 3);
+    expect(result.total_production_kg).toBeCloseTo(36_979_440.161025636, 3);
+    expect(result.revenue_milk_total).toBeCloseTo(1_364_825_003.66, 2);
     expect(result.cost_milk_2026).toBeCloseTo(SOURCE_MILK_COST_PER_KG, 8);
-    expect(result.cost_milk_total).toBeCloseTo(1_323_451_958.29, 2);
-    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(36_194_418.73, 2);
+    expect(result.cost_milk_total).toBeCloseTo(1_326_925_633.57, 2);
+    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(37_899_370.09, 2);
   });
 
-  it("includes all months and keeps the blue fourth-quarter prices and volumes", () => {
+  it("includes all months and uses the confirmed November inputs", () => {
     const result = calculate(useModel.getState());
     const [october, november, december] = result.monthly.slice(9);
 
     expect(result.monthly.filter((month) => month.volume > 0)).toHaveLength(12);
     expect(october.volume).toBeCloseTo(2_953_000, 2);
     expect(october.revenue_milk).toBeCloseTo(113_323_604.86, 2);
-    expect(november.effective_price).toBeCloseTo(38.73, 2);
-    expect(november.volume).toBeCloseTo(2_892_000, 2);
+    expect(november.price).toBe(36);
+    expect(november.fat).toBe(3.9);
+    expect(november.fat_premium).toBeCloseTo(3.24, 8);
+    expect(november.effective_price).toBeCloseTo(39.24, 8);
+    expect(november.daily).toBeCloseTo(99_546.20, 6);
+    expect(november.volume).toBeCloseTo(2_986_386, 2);
+    expect(november.revenue_milk).toBeCloseTo(117_185_786.64, 2);
     expect(december.effective_price).toBeCloseTo(40.20, 2);
     expect(december.volume).toBeCloseTo(2_988_400, 2);
     expect(result.monthly.reduce((sum, month) => sum + month.milk_cost_total, 0))

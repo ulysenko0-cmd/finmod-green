@@ -20,7 +20,7 @@ export function MilkTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <KpiCard title={`Реализация молока · ${MODEL_PERIOD}`} value={fmtKg(c.total_volume_kg) + " кг"} subtitle={`Товарность ${fmtPerKg(s.milk_marketability_pct)}%`} icon={<Calendar size={26}/>} accent="milk"/>
         <KpiCard title="Годовой надой" value={fmtKg(c.total_production_kg) + " кг"} subtitle={`${fmtKg(s.milk_herd_heads)} голов`} icon={<Users size={26}/>} accent="milk"/>
-        <KpiCard title="Выручка молока без НДС" value={fmtMln(c.revenue_milk_total)} subtitle={`В т.ч. надбавка за жир: ${fmtMln(c.fat_premium_total)}`} icon={<Coins size={26}/>} accent="milk"/>
+        <KpiCard title="Выручка молока без НДС" value={fmtMln(c.revenue_milk_total)} subtitle={`В т.ч. надбавки к цене: ${fmtMln(c.fat_premium_total)}`} icon={<Coins size={26}/>} accent="milk"/>
         <KpiCard title="СС 1 кг надоенного молока" value={`${fmtPerKg(c.cost_milk_2026)} ₽/кг`} subtitle={`СС реализации: ${fmtMln(c.cost_milk_total)}`} icon={<Milk size={26}/>} accent="milk"/>
       </div>
 
@@ -78,7 +78,7 @@ export function MilkTab() {
       </Section>
 
       <Section title="Параметры себестоимости молока" accent="milk"
-        description="Объёмы, цены и жирность взяты из голубой модели. Годовые затраты рассчитаны по факту УПР2 за 9 месяцев пропорционально годовому надою.">
+        description="Объёмы, цены и жирность из голубой модели уточнены за ноябрь. Годовые затраты рассчитаны по факту УПР2 за 9 месяцев пропорционально годовому надою.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Товарность, %" value={s.milk_marketability_pct} onChange={(v) => s.setField("milk_marketability_pct", v)} step={0.1} suffix="%"/>
           <NumberField label="Поголовье, голов" value={s.milk_herd_heads} onChange={(v) => s.setField("milk_herd_heads", v)} step={1} suffix="гол"/>

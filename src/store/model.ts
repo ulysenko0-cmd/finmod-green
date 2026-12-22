@@ -1,5 +1,5 @@
 // Зелёная финмодель «Русь 2026» — копия голубой модели.
-// Годовые объёмы и выручка молока взяты из голубой модели.
+// Годовой профиль реализации молока взят из голубой модели и уточнён за ноябрь.
 // Удельная СС молока и данные по мясу взяты из УПР2 за 9 месяцев 2026.
 
 import { create } from "zustand";
@@ -124,14 +124,19 @@ export interface ModelState {
   reset: () => void;
 }
 
-// Входные данные по реализации из голубой модели за январь–декабрь 2026.
-const DEFAULT_PRICE_MILK = [41.5, 39.5, 37, 37, 37, 35.63, 35, 35, 35.38, 36, 36.53, 38];
+const DEFAULT_PRICE_MILK = [41.5, 39.5, 37, 37, 37, 35.63, 35, 35, 35.38, 36, 36, 38];
 const DEFAULT_DAILY_VOLUME = [
   93761.129, 95282.857, 96367.742, 100050, 103800, 104631.94,
-  102164.16, 101027.6129032258, 96935, 95258.06451612903, 96400, 96400,
+  102164.16, 101027.6129032258, 96935, 95258.06451612903, 99546.2, 96400,
 ];
 const DEFAULT_MILK_HERD_HEADS = 3_689;
-const DEFAULT_MILK_YIELD_PER_HEAD = 9_998.003254860258;
+const DEFAULT_MILK_MARKETABILITY = 97.5;
+const DEFAULT_ANNUAL_MILK_SALES = DEFAULT_DAILY_VOLUME.reduce(
+  (total, daily, month) => total + daily * DAYS_IN_MONTH[month],
+  0,
+);
+const DEFAULT_MILK_YIELD_PER_HEAD =
+  DEFAULT_ANNUAL_MILK_SALES / (DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_MARKETABILITY / 100);
 
 // Факт за 9 месяцев из зелёной модели: масштабируем обе статьи
 // пропорционально надою, сохраняя фактическую удельную себестоимость.
@@ -149,8 +154,9 @@ const DEFAULT_MEAT: Record<MeatKey, MeatRow> = {
   heifers:       { heads: 200,  weight_per_head: 111_923 / 200, price_2025: 381.146778653831,   cost_2025: 368.27786235505033 },
 };
 
-const DEFAULT_FAT = [4.12, 3.97, 3.90, 3.95, 3.77, 3.81, 3.5, 3.765, 3.56, 3.8, 4, 4];
-const DEFAULT_FAT_PREMIUM_OVERRIDE = [null, null, null, null, null, null, null, null, null, 2.37575511683034, null, null];
+const DEFAULT_FAT = [4.12, 3.97, 3.90, 3.95, 3.77, 3.81, 3.5, 3.765, 3.56, 3.8, 3.9, 4];
+// Для октября и ноября общая надбавка определяется по итоговой цене.
+const DEFAULT_FAT_PREMIUM_OVERRIDE = [null, null, null, null, null, null, null, null, null, 2.37575511683034, 3.24, null];
 const DEFAULT_STATE = {
   price_milk_m: [...DEFAULT_PRICE_MILK],
   daily_volume_m: [...DEFAULT_DAILY_VOLUME],
@@ -159,7 +165,7 @@ const DEFAULT_STATE = {
   fat_premium_per_pct: 2.0,
   fat_premium_per_pct_q4: 5.5,
   fat_premium_override_m: [...DEFAULT_FAT_PREMIUM_OVERRIDE],
-  milk_marketability_pct: 97.5,
+  milk_marketability_pct: DEFAULT_MILK_MARKETABILITY,
   milk_herd_heads: DEFAULT_MILK_HERD_HEADS,
   milk_yield_per_head: DEFAULT_MILK_YIELD_PER_HEAD,
   feed_cost_milk_2025_total: 519_666_475.1145764 * MILK_COST_ANNUALIZATION,
