@@ -37,18 +37,20 @@ describe("green model source reconciliation", () => {
       .toBeCloseTo(result.cost_milk_total, 2);
   });
 
-  it("uses blue model volumes for the five meat categories", () => {
+  it("uses blue model head counts and volumes for the five meat categories", () => {
     const result = calculate(useModel.getState());
 
     const expected = [
-      ["krs_slaughter", 88_560],
-      ["rm_slaughter", 67_161.410094],
-      ["krs_live", 651_240],
-      ["rm_live", 67_160.93701704],
-      ["bulls", 96_290.8006616],
+      ["krs_slaughter", 164, 88_560],
+      ["rm_slaughter", 258, 67_161.410094],
+      ["krs_live", 1206, 651_240],
+      ["rm_live", 258.63, 67_160.93701704],
+      ["bulls", 1727.2, 96_290.8006616],
     ] as const;
-    for (const [key, kg] of expected) {
-      expect(result.meatRows.find((row) => row.key === key)?.volume_kg).toBeCloseTo(kg, 6);
+    for (const [key, heads, kg] of expected) {
+      const row = result.meatRows.find((item) => item.key === key);
+      expect(row?.heads).toBe(heads);
+      expect(row?.volume_kg).toBeCloseTo(kg, 6);
     }
     expect(result.revenue_meat_total).toBeCloseTo(180_399_156.27, 2);
     expect(result.cost_meat_total).toBeCloseTo(233_898_748.94, 2);

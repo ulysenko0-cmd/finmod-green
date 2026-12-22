@@ -142,15 +142,14 @@ const DEFAULT_MILK_YIELD_PER_HEAD =
 const FACT_MILK_PRODUCTION_9M = 3_530 * 7_964.420679886685;
 const MILK_COST_ANNUALIZATION = DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_YIELD_PER_HEAD / FACT_MILK_PRODUCTION_9M;
 
-// Для мяса вес на голову пересчитан из объёмов голубой модели.
-// Поголовье и удельные ставки остаются по УПР2.
+// Для мяса головы и вес на голову взяты из голубой модели, удельные ставки — из УПР2.
 // Племпродажа: головы, выручка и СС по УПР2 (J/K), вес — лист доходов (L23/L24).
 const DEFAULT_MEAT: Record<MeatKey, MeatRow> = {
-  krs_slaughter: { heads: 136,  weight_per_head: 88_560 / 136,         price_2025: 78.67744874557434,  cost_2025: 177.26885545482222 },
-  rm_slaughter:  { heads: 268,  weight_per_head: 67_161.410094 / 268,  price_2025: 78.67744874557434,  cost_2025: 430.6244618607416 },
-  krs_live:      { heads: 1029, weight_per_head: 651_240 / 1029,       price_2025: 140.77265950576964, cost_2025: 134.43890701652955 },
-  rm_live:       { heads: 159,  weight_per_head: 67_160.93701704 / 159, price_2025: 155.31076971659917, cost_2025: 370.1870465803752 },
-  bulls:         { heads: 1183, weight_per_head: 96_290.8006616 / 1183, price_2025: 242.81341875724675, cost_2025: 370.1870465803752 },
+  krs_slaughter: { heads: 164,    weight_per_head: 540,        price_2025: 78.67744874557434,  cost_2025: 177.26885545482222 },
+  rm_slaughter:  { heads: 258,    weight_per_head: 260.315543, price_2025: 78.67744874557434,  cost_2025: 430.6244618607416 },
+  krs_live:      { heads: 1206,   weight_per_head: 540,        price_2025: 140.77265950576964, cost_2025: 134.43890701652955 },
+  rm_live:       { heads: 258.63, weight_per_head: 259.679608, price_2025: 155.31076971659917, cost_2025: 370.1870465803752 },
+  bulls:         { heads: 1727.2, weight_per_head: 55.749653,  price_2025: 242.81341875724675, cost_2025: 370.1870465803752 },
   heifers:       { heads: 180,  weight_per_head: 100_694 / 180, price_2025: 38_477_272.72727273 / 100_694, cost_2025: 37_275_614.4683643 / 100_694 },
   krs_breeding:  { heads: 20,   weight_per_head: 11_229 / 20,   price_2025: 4_181_818.18 / 11_229,        cost_2025: 3_943_148.72 / 11_229 },
 };
