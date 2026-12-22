@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SOURCE_PERIOD, useCalc } from "@/store/model";
+import { MODEL_PERIOD, useCalc } from "@/store/model";
 import { KpiCard } from "@/components/KpiCard";
 import { Section } from "@/components/Section";
 import { fmtMln, fmtPerKg, fmtKg, signClass, fmtRub } from "@/lib/format";
@@ -49,7 +49,7 @@ export function DashboardTab() {
   const showInvest = period === "year";
   const periodAfterInvest = c.result_production - c.total_investments;
 
-  const periodLabel = period === "year" ? SOURCE_PERIOD : `${period} 2026`;
+  const periodLabel = period === "year" ? MODEL_PERIOD : `${period} 2026`;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -60,7 +60,7 @@ export function DashboardTab() {
             <SelectValue placeholder="Выберите период" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="year" className="font-semibold">{SOURCE_PERIOD}</SelectItem>
+            <SelectItem value="year" className="font-semibold">{MODEL_PERIOD}</SelectItem>
             {c.monthly.filter((m) => m.volume > 0).map((m) => (
               <SelectItem key={m.month} value={m.month}>
                 {m.month} 2026
@@ -82,7 +82,7 @@ export function DashboardTab() {
         />
         {showInvest ? (
           <KpiCard
-            title={`Итог после инвестиций · ${SOURCE_PERIOD}`}
+            title={`Итог после инвестиций · ${MODEL_PERIOD}`}
             value={fmtMln(periodAfterInvest)}
             subtitle={`Инвестиции ${fmtMln(c.total_investments)}`}
             tone={periodAfterInvest >= 0 ? "positive" : "negative"}
@@ -207,7 +207,7 @@ export function DashboardTab() {
                       (period === "year" ? "bg-muted" : "")
                     }
                   >
-                    <td className="py-3">{SOURCE_PERIOD}</td>
+                    <td className="py-3">{MODEL_PERIOD}</td>
                     <td className="py-3 text-right">{fmtKg(c.total_volume_kg)}</td>
                     <td className="py-3 text-right">{fmtPerKg(avgPrice)}</td>
                     <td className={"py-3 text-right " + signClass(avgMargin)}>{fmtPerKg(avgMargin)}</td>

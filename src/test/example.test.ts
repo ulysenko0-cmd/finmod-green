@@ -3,36 +3,35 @@ import {
   SOURCE_MEAT_COST,
   SOURCE_MEAT_REVENUE,
   SOURCE_MILK_COST_PER_KG,
-  SOURCE_MILK_REVENUE,
-  SOURCE_MILK_VOLUME,
   calculate,
   useModel,
 } from "@/store/model";
 
 describe("green model source reconciliation", () => {
-  it("matches milk volume, revenue and management cost from UPR2", () => {
+  it("matches full-year milk volume and revenue from the blue model and keeps the UPR2 unit cost", () => {
     const result = calculate(useModel.getState());
 
-    expect(result.total_volume_kg).toBeCloseTo(SOURCE_MILK_VOLUME, 3);
-    expect(result.revenue_milk_total).toBeCloseTo(SOURCE_MILK_REVENUE, 2);
+    expect(result.total_volume_kg).toBeCloseTo(35_960_568.157, 3);
+    expect(result.total_production_kg).toBeCloseTo(36_882_634.00717949, 3);
+    expect(result.revenue_milk_total).toBeCloseTo(1_359_646_377.02, 2);
     expect(result.cost_milk_2026).toBeCloseTo(SOURCE_MILK_COST_PER_KG, 8);
-    expect(result.cost_milk_total).toBeCloseTo(998_410_993.7159591, 2);
+    expect(result.cost_milk_total).toBeCloseTo(1_323_451_958.29, 2);
+    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(36_194_418.73, 2);
   });
 
-  it("keeps the blue monthly pattern and limits source volume to January-September", () => {
+  it("includes all months and keeps the blue fourth-quarter prices and volumes", () => {
     const result = calculate(useModel.getState());
-    const activeMonths = result.monthly.filter((month) => month.volume > 0);
+    const [october, november, december] = result.monthly.slice(9);
 
-    expect(activeMonths).toHaveLength(9);
-    expect(result.monthly.slice(9).every((month) => month.volume === 0)).toBe(true);
-    expect(activeMonths.reduce((sum, month) => sum + month.volume, 0)).toBeCloseTo(
-      SOURCE_MILK_VOLUME,
-      3,
-    );
-    expect(activeMonths.reduce((sum, month) => sum + month.revenue_milk, 0)).toBeCloseTo(
-      SOURCE_MILK_REVENUE,
-      2,
-    );
+    expect(result.monthly.filter((month) => month.volume > 0)).toHaveLength(12);
+    expect(october.volume).toBeCloseTo(2_953_000, 2);
+    expect(october.revenue_milk).toBeCloseTo(113_323_604.86, 2);
+    expect(november.effective_price).toBeCloseTo(38.73, 2);
+    expect(november.volume).toBeCloseTo(2_892_000, 2);
+    expect(december.effective_price).toBeCloseTo(40.20, 2);
+    expect(december.volume).toBeCloseTo(2_988_400, 2);
+    expect(result.monthly.reduce((sum, month) => sum + month.milk_cost_total, 0))
+      .toBeCloseTo(result.cost_milk_total, 2);
   });
 
   it("matches all meat and breeding-stock totals from UPR2", () => {

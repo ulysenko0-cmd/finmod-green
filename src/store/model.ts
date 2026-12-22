@@ -1,6 +1,6 @@
 // Зелёная финмодель «Русь 2026» — копия голубой модели.
-// Молоко и мясо по умолчанию сверены с листом «ИТОГИ модели_УПР2»
-// файла «Русь-Модель_факт_9месяцев_2026.xlsx».
+// Годовые объёмы и выручка молока взяты из голубой модели.
+// Удельная СС молока и данные по мясу взяты из УПР2 за 9 месяцев 2026.
 
 import { create } from "zustand";
 
@@ -13,8 +13,7 @@ export const MONTHS = [
 export const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 export const SOURCE_PERIOD = "9 месяцев 2026";
-export const SOURCE_MILK_VOLUME = 27_128_621;
-export const SOURCE_MILK_REVENUE = 1_016_798_942.10;
+export const MODEL_PERIOD = "2026 год";
 export const SOURCE_MILK_COST_PER_KG = 36.802865642008086;
 export const SOURCE_MEAT_REVENUE = 165_307_039.30727273;
 export const SOURCE_MEAT_COST = 214_449_699.35369387;
@@ -53,8 +52,8 @@ export interface ModelState {
   milk_marketability_pct: number;       // товарность: реализация / надой, %
   milk_herd_heads: number;              // постоянное среднегодовое поголовье
   milk_yield_per_head: number;          // средний надой, кг/гол./год
-  feed_cost_milk_2025_total: number;    // корма 2025, ₽/год
-  fixed_cost_milk_2025_total: number;   // остальные затраты — постоянная часть, ₽/год
+  feed_cost_milk_2025_total: number;    // годовая оценка кормов по факту УПР2, ₽
+  fixed_cost_milk_2025_total: number;   // годовая оценка постоянных затрат по факту УПР2, ₽
   cost_milk_coeff: number;
 
   // Мясо
@@ -125,19 +124,19 @@ export interface ModelState {
   reset: () => void;
 }
 
-// Помесячный профиль сохранён из голубой модели. Январь–сентябрь приведены
-// единым небольшим ценовым сдвигом (+0,0944645748 ₽/кг), чтобы сумма
-// помесячной выручки точно совпадала с УПР2. Октябрь–декабрь не входят в период.
-const DEFAULT_PRICE_MILK = [
-  41.594464574839, 39.594464574839, 37.094464574839,
-  37.094464574839, 37.094464574839, 35.724464574839,
-  35.094464574839, 35.094464574839, 35.474464574839,
-  36, 36.53, 38,
-];
+// Входные данные по реализации из голубой модели за январь–декабрь 2026.
+const DEFAULT_PRICE_MILK = [41.5, 39.5, 37, 37, 37, 35.63, 35, 35, 35.38, 36, 36.53, 38];
 const DEFAULT_DAILY_VOLUME = [
   93761.129, 95282.857, 96367.742, 100050, 103800, 104631.94,
-  102164.16, 101027.6129032258, 96935, 0, 0, 0,
+  102164.16, 101027.6129032258, 96935, 95258.06451612903, 96400, 96400,
 ];
+const DEFAULT_MILK_HERD_HEADS = 3_689;
+const DEFAULT_MILK_YIELD_PER_HEAD = 9_998.003254860258;
+
+// Факт за 9 месяцев из зелёной модели: масштабируем обе статьи
+// пропорционально надою, сохраняя фактическую удельную себестоимость.
+const FACT_MILK_PRODUCTION_9M = 3_530 * 7_964.420679886685;
+const MILK_COST_ANNUALIZATION = DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_YIELD_PER_HEAD / FACT_MILK_PRODUCTION_9M;
 
 // Объём, цена и себестоимость сверены с УПР2. Для племенного скота две
 // исходные позиции (нетели и КРС) объединены в одну строку интерфейса.
@@ -160,11 +159,11 @@ const DEFAULT_STATE = {
   fat_premium_per_pct: 2.0,
   fat_premium_per_pct_q4: 5.5,
   fat_premium_override_m: [...DEFAULT_FAT_PREMIUM_OVERRIDE],
-  milk_marketability_pct: 96.49366934850657,
-  milk_herd_heads: 3_530,
-  milk_yield_per_head: 7_964.420679886685,
-  feed_cost_milk_2025_total: 519_666_475.1145764,
-  fixed_cost_milk_2025_total: 515_024_194.705424,
+  milk_marketability_pct: 97.5,
+  milk_herd_heads: DEFAULT_MILK_HERD_HEADS,
+  milk_yield_per_head: DEFAULT_MILK_YIELD_PER_HEAD,
+  feed_cost_milk_2025_total: 519_666_475.1145764 * MILK_COST_ANNUALIZATION,
+  fixed_cost_milk_2025_total: 515_024_194.705424 * MILK_COST_ANNUALIZATION,
   cost_milk_coeff: 1,
   meat: structuredClone(DEFAULT_MEAT),
   revenue_meat_coeff: 1,
@@ -342,7 +341,7 @@ export function calculate(s: ModelState): Calculations {
   const revenue_milk_total = monthlyBase.reduce((a, m) => a + m.revenue_milk, 0);
   const fat_premium_total = monthlyBase.reduce((a, m) => a + m.fat_premium * m.volume, 0);
 
-  // СС молока: корма 2025 и постоянные расходы индексируются как годовые суммы.
+  // СС молока: базовые годовые затраты рассчитаны по факту за 9 месяцев.
   // Годовая СС 1 кг рассчитывается один раз по годовому надою расчётного года.
   // В результат входит себестоимость реализованного молока: СС 1 кг × реализация.
   const feed_cost_milk_2026_total = s.feed_cost_milk_2025_total * s.cost_milk_coeff;

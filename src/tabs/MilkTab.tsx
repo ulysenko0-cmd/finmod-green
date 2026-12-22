@@ -1,9 +1,7 @@
 import {
   DAYS_IN_MONTH,
   MONTHS,
-  SOURCE_MILK_REVENUE,
-  SOURCE_MILK_VOLUME,
-  SOURCE_PERIOD,
+  MODEL_PERIOD,
   useCalc,
   useModel,
 } from "@/store/model";
@@ -16,15 +14,13 @@ import { Milk, Calendar, Coins, Users } from "lucide-react";
 export function MilkTab() {
   const s = useModel();
   const c = useCalc();
-  const revenueVariance = c.revenue_milk_total - SOURCE_MILK_REVENUE;
-  const volumeVariance = c.total_volume_kg - SOURCE_MILK_VOLUME;
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <KpiCard title={`Реализация молока · ${SOURCE_PERIOD}`} value={fmtKg(c.total_volume_kg) + " кг"} subtitle={`Сверка УПР2: ${fmtRub(volumeVariance)} кг`} icon={<Calendar size={26}/>} accent="milk"/>
-        <KpiCard title="Фактический надой" value={fmtKg(c.total_production_kg) + " кг"} subtitle={`${fmtKg(s.milk_herd_heads)} голов`} icon={<Users size={26}/>} accent="milk"/>
-        <KpiCard title="Выручка молока" value={fmtMln(c.revenue_milk_total)} subtitle={`Сверка УПР2: ${fmtRub(revenueVariance)} ₽`} icon={<Coins size={26}/>} accent="milk"/>
+        <KpiCard title={`Реализация молока · ${MODEL_PERIOD}`} value={fmtKg(c.total_volume_kg) + " кг"} subtitle={`Товарность ${fmtPerKg(s.milk_marketability_pct)}%`} icon={<Calendar size={26}/>} accent="milk"/>
+        <KpiCard title="Годовой надой" value={fmtKg(c.total_production_kg) + " кг"} subtitle={`${fmtKg(s.milk_herd_heads)} голов`} icon={<Users size={26}/>} accent="milk"/>
+        <KpiCard title="Выручка молока без НДС" value={fmtMln(c.revenue_milk_total)} subtitle={`В т.ч. надбавка за жир: ${fmtMln(c.fat_premium_total)}`} icon={<Coins size={26}/>} accent="milk"/>
         <KpiCard title="СС 1 кг надоенного молока" value={`${fmtPerKg(c.cost_milk_2026)} ₽/кг`} subtitle={`СС реализации: ${fmtMln(c.cost_milk_total)}`} icon={<Milk size={26}/>} accent="milk"/>
       </div>
 
@@ -68,7 +64,7 @@ export function MilkTab() {
                 );
               })}
               <tr className="border-t-2 border-foreground/30 font-bold bg-tab-milk-soft/40">
-                <td className="py-3" colSpan={3}>ИТОГО за {SOURCE_PERIOD}</td>
+                <td className="py-3" colSpan={3}>ИТОГО за {MODEL_PERIOD}</td>
                 <td className="py-3 text-right text-emerald-600">+{fmtRub(c.fat_premium_total)}</td>
                 <td className="py-3 text-right" colSpan={3}>—</td>
                 <td className="py-3 text-right">{fmtKg(c.total_volume_kg)}</td>
@@ -82,14 +78,14 @@ export function MilkTab() {
       </Section>
 
       <Section title="Параметры себестоимости молока" accent="milk"
-        description="Источник объёма, выручки и управленческой СС — лист «ИТОГИ модели_УПР2». Помесячный профиль января–сентября сохранён из голубой модели; цена откалибрована единым сдвигом до точной выручки источника.">
+        description="Объёмы, цены и жирность взяты из голубой модели. Годовые затраты рассчитаны по факту УПР2 за 9 месяцев пропорционально годовому надою.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Товарность, %" value={s.milk_marketability_pct} onChange={(v) => s.setField("milk_marketability_pct", v)} step={0.1} suffix="%"/>
           <NumberField label="Поголовье, голов" value={s.milk_herd_heads} onChange={(v) => s.setField("milk_herd_heads", v)} step={1} suffix="гол"/>
-          <NumberField label="Средний надой, кг/гол. за период" value={s.milk_yield_per_head} onChange={(v) => s.setField("milk_yield_per_head", v)} step={10} suffix="кг"/>
+          <NumberField label="Средний надой, кг/гол./год" value={s.milk_yield_per_head} onChange={(v) => s.setField("milk_yield_per_head", v)} step={10} suffix="кг"/>
           <NumberField label="Коэф. пересчёта затрат" value={s.cost_milk_coeff} onChange={(v) => s.setField("cost_milk_coeff", v)} step={0.01}/>
-          <NumberField label="Корма, ₽ за период" value={s.feed_cost_milk_2025_total} onChange={(v) => s.setField("feed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
-          <NumberField label="Постоянные расходы, ₽ за период" value={s.fixed_cost_milk_2025_total} onChange={(v) => s.setField("fixed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
+          <NumberField label="Корма, ₽/год" value={s.feed_cost_milk_2025_total} onChange={(v) => s.setField("feed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
+          <NumberField label="Постоянные расходы, ₽/год" value={s.fixed_cost_milk_2025_total} onChange={(v) => s.setField("fixed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">

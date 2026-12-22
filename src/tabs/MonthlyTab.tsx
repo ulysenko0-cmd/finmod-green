@@ -1,4 +1,4 @@
-import { SOURCE_PERIOD, useCalc } from "@/store/model";
+import { MODEL_PERIOD, useCalc } from "@/store/model";
 import { Section } from "@/components/Section";
 import { fmtKg, fmtMln, fmtPerKg, fmtRub, signClass } from "@/lib/format";
 
@@ -7,7 +7,7 @@ export function MonthlyTab() {
   return (
     <div className="space-y-6 animate-fade-in">
       <Section title="Помесячный расчёт — выручка, СС, маржа, результат" accent="monthly"
-        description="Разбивка января–сентября сохранена из голубой модели и пропорционально приведена к объёму УПР2. Себестоимость месяца = управленческая СС 1 кг × реализация месяца.">
+        description="Реализация молока за январь–декабрь взята из голубой модели. Себестоимость молока за месяц = удельная СС по УПР2 × реализация месяца.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -38,7 +38,7 @@ export function MonthlyTab() {
                 </tr>
               ))}
               <tr className="border-t-2 border-foreground/30 font-bold bg-tab-monthly-soft/60">
-                <td className="py-3">{SOURCE_PERIOD.toUpperCase()}</td>
+                <td className="py-3">{MODEL_PERIOD.toUpperCase()}</td>
                 <td className="py-3 text-right">—</td>
                 <td className="py-3 text-right">—</td>
                 <td className="py-3 text-right">{fmtKg(c.total_volume_kg)}</td>
@@ -53,7 +53,7 @@ export function MonthlyTab() {
         </div>
       </Section>
 
-      <Section title={`Свод за ${SOURCE_PERIOD}`} accent="monthly">
+      <Section title={`Свод за ${MODEL_PERIOD}`} accent="monthly">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <SumCard label="Результат молока" value={fmtMln(c.revenue_milk_total - c.cost_milk_total)} tone={c.revenue_milk_total - c.cost_milk_total}/>
           <SumCard label="Результат мяса" value={fmtMln(c.result_meat_total)} tone={c.result_meat_total}/>
