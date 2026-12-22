@@ -78,7 +78,7 @@ export function MilkTab() {
       </Section>
 
       <Section title="Параметры себестоимости молока" accent="milk"
-        description="Объёмы, цены и жирность из голубой модели уточнены за ноябрь. Годовые затраты рассчитаны по факту УПР2 за 9 месяцев пропорционально годовому надою.">
+        description="Годовые затраты на производство молока равны факту за 9 месяцев без затрат на приплод × 12 ÷ 9. Себестоимость 1 кг равна годовым затратам ÷ годовой надой.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Товарность, %" value={s.milk_marketability_pct} onChange={(v) => s.setField("milk_marketability_pct", v)} step={0.1} suffix="%"/>
           <NumberField label="Поголовье, голов" value={s.milk_herd_heads} onChange={(v) => s.setField("milk_herd_heads", v)} step={1} suffix="гол"/>

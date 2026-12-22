@@ -1,6 +1,6 @@
 // Зелёная финмодель «Русь 2026» — копия голубой модели.
 // Годовой профиль реализации молока взят из голубой модели и уточнён за ноябрь.
-// Удельная СС молока, ставки по мясу и племпродажа взяты из УПР2 за 9 месяцев 2026.
+// Затраты на молоко, ставки по мясу и племпродажа основаны на факте за 9 месяцев 2026.
 
 import { create } from "zustand";
 
@@ -14,7 +14,6 @@ export const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 export const SOURCE_PERIOD = "9 месяцев 2026";
 export const MODEL_PERIOD = "2026 год";
-export const SOURCE_MILK_COST_PER_KG = 36.802865642008086;
 
 // Мясо и племенной скот
 export const MEAT_CATEGORIES = [
@@ -137,10 +136,9 @@ const DEFAULT_ANNUAL_MILK_SALES = DEFAULT_DAILY_VOLUME.reduce(
 const DEFAULT_MILK_YIELD_PER_HEAD =
   DEFAULT_ANNUAL_MILK_SALES / (DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_MARKETABILITY / 100);
 
-// Факт за 9 месяцев из зелёной модели: масштабируем обе статьи
-// пропорционально надою, сохраняя фактическую удельную себестоимость.
-const FACT_MILK_PRODUCTION_9M = 3_530 * 7_964.420679886685;
-const MILK_COST_ANNUALIZATION = DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_YIELD_PER_HEAD / FACT_MILK_PRODUCTION_9M;
+// База за 9 месяцев в сумме равна себестоимости производства без приплода
+// (лист «Молоко СС», C65). Годовой бюджет строится по среднемесячным затратам.
+const MILK_COST_ANNUALIZATION = 12 / 9;
 
 // Для мяса головы и вес на голову взяты из голубой модели, удельные ставки — из УПР2.
 // Племпродажа: головы, выручка и СС по УПР2 (J/K), вес — лист доходов (L23/L24).

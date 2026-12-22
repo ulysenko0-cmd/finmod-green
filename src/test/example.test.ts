@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  SOURCE_MILK_COST_PER_KG,
   calculate,
   useModel,
 } from "@/store/model";
 
 describe("green model source reconciliation", () => {
-  it("matches the updated full-year milk volume and revenue and keeps the UPR2 unit cost", () => {
+  it("annualizes nine months of milk production costs before calculating cost per kg", () => {
     const result = calculate(useModel.getState());
 
     expect(result.total_volume_kg).toBeCloseTo(36_054_954.157, 3);
     expect(result.total_production_kg).toBeCloseTo(36_979_440.161025636, 3);
     expect(result.revenue_milk_total).toBeCloseTo(1_364_825_003.66, 2);
-    expect(result.cost_milk_2026).toBeCloseTo(SOURCE_MILK_COST_PER_KG, 8);
-    expect(result.cost_milk_total).toBeCloseTo(1_326_925_633.57, 2);
-    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(37_899_370.09, 2);
+    const annualProductionCost = result.feed_cost_milk_2026_total + result.fixed_cost_milk_2026_total;
+    expect(annualProductionCost).toBeCloseTo(1_034_690_669.82 * 12 / 9, 2);
+    expect(result.cost_milk_2026).toBeCloseTo(37.3068806275, 8);
+    expect(result.cost_milk_total).toBeCloseTo(1_345_097_870.77, 2);
+    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(19_727_132.90, 2);
   });
 
   it("includes all months and uses the confirmed November inputs", () => {
