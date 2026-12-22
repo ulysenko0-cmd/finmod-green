@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* «Зелёная» финмодель «Русь 2026» — корпоративная зелёная дизайн-система. */
+
+@layer base {
+  :root {
+    --background: 142 38% 97%;
+    --foreground: 153 42% 16%;
+
+    --card: 140 32% 99%;
+    --card-foreground: 153 42% 16%;
+
+    --popover: 140 32% 99%;
+    --popover-foreground: 153 42% 16%;
+
+    --primary: 151 68% 36%;
+    --primary-foreground: 140 100% 99%;
+
+    --secondary: 143 38% 91%;
+    --secondary-foreground: 153 42% 20%;
+
+    --muted: 142 28% 94%;
+    --muted-foreground: 151 18% 40%;
+
+    --accent: 168 68% 36%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 70% 38%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 52%;
+    --warning-foreground: 153 42% 16%;
+
+    --border: 145 30% 82%;
+    --input: 143 35% 89%;
+    --ring: 151 68% 36%;
+
+    --radius: 0.875rem;
+
+    /* Вкладки различаются оттенками единой зелёной палитры. */
+    --tab-dashboard: 151 68% 36%;
+    --tab-dashboard-soft: 145 55% 95%;
+    --tab-milk: 164 70% 34%;
+    --tab-milk-soft: 160 55% 95%;
+    --tab-meat: 136 58% 40%;
+    --tab-meat-soft: 136 52% 95%;
+    --tab-other: 174 58% 32%;
+    --tab-other-soft: 170 48% 94%;
+    --tab-monthly: 146 48% 46%;
+    --tab-monthly-soft: 145 48% 95%;
+    --tab-compare: 123 42% 42%;
+    --tab-compare-soft: 123 42% 95%;
+    --tab-logic: 155 24% 36%;
+    --tab-logic-soft: 150 28% 93%;
+    --tab-invest: 174 58% 32%;
+    --tab-breakeven: 164 70% 34%;
+
+    /* Финансовые сигналы */
+    --positive: 158 70% 40%;
+    --negative: 0 84% 58%;
+
+    --gradient-aurora: linear-gradient(135deg, hsl(151 68% 34%), hsl(164 70% 36%), hsl(132 54% 42%));
+    --gradient-surface: linear-gradient(135deg, hsl(140 55% 100% / 0.96), hsl(145 55% 97% / 0.88));
+    --glow-mint: 0 0 32px hsl(160 70% 38% / 0.24);
+    --glow-lavender: 0 0 32px hsl(132 58% 42% / 0.22);
+    --shadow-glass: 0 12px 34px -12px hsl(150 55% 28% / 0.18), 0 4px 12px -4px hsl(153 35% 18% / 0.08);
+
+    --sidebar-background: 154 46% 14%;
+    --sidebar-foreground: 143 45% 94%;
+    --sidebar-primary: 151 68% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 153 35% 23%;
+    --sidebar-accent-foreground: 143 45% 96%;
+    --sidebar-border: 153 28% 29%;
+    --sidebar-ring: 151 68% 42%;
+  }
+
+  .dark {
+    --background: 222 47% 8%;
+    --foreground: 220 15% 92%;
+    --card: 222 47% 11%;
+    --card-foreground: 220 15% 92%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 220 15% 92%;
+    --primary: 215 80% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 40% 18%;
+    --secondary-foreground: 220 15% 92%;
+    --muted: 222 40% 18%;
+    --muted-foreground: 220 10% 65%;
+    --accent: 222 40% 18%;
+    --accent-foreground: 220 15% 92%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 220 15% 95%;
+    --border: 222 40% 22%;
+    --input: 222 40% 22%;
+    --ring: 215 80% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" 1, "ss01" 1, "cv11" 1;
+    font-family: 'Fira Sans', system-ui, -apple-system, sans-serif;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 75% 50% at 8% 0%, hsl(148 70% 68% / 0.24), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 92% 4%, hsl(168 62% 70% / 0.18), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, hsl(128 58% 66% / 0.15), transparent 65%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1, h2, h3 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+  h4, h5 {
+    font-family: 'Fira Sans', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(135deg, hsl(140 55% 100% / 0.94), hsl(145 55% 97% / 0.84));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid hsl(147 38% 76% / 0.55);
+    box-shadow: var(--shadow-glass);
+  }
+  .glass-strong {
+    background: linear-gradient(135deg, hsl(140 55% 100% / 0.97), hsl(145 55% 97% / 0.92));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid hsl(147 38% 74% / 0.62);
+    box-shadow: var(--shadow-glass);
+  }
+  .glow-mint { box-shadow: var(--glow-mint); }
+  .glow-lavender { box-shadow: var(--glow-lavender); }
+  .text-aurora {
+    background: var(--gradient-aurora);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-style: normal;
+  }
+}
