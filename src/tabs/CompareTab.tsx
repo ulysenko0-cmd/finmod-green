@@ -1,4 +1,4 @@
-import { useCalc, useModel } from "@/store/model";
+import { type MeatKey, useCalc, useModel } from "@/store/model";
 import { Section } from "@/components/Section";
 import { fmtMln, fmtPct, fmtRub, signClass } from "@/lib/format";
 
@@ -20,14 +20,15 @@ export function CompareTab() {
     { name: "Результат производства, ₽", a: f.result_production, b: c.result_production, bold: true },
   ];
 
-  // Мясо по 6 категориям — выручка 2025 факт (из листа «мясо 25-26»)
-  const meat2025Map: Record<string, number> = {
+  // Выручка 2025 по категориям мяса и племпродажи.
+  const meat2025Map: Record<MeatKey, number> = {
     krs_slaughter: 9_852_315.66,
     rm_slaughter:  7_444_567.20,
     krs_live:      93_168_138.23,
     rm_live:       10_287_373.64,
     bulls:         17_532_940.91,
-    heifers:       103_018_181.83, // Племенной скот: нетели 51 372 727 + КРС 51 645 454
+    heifers:       51_372_727.28, // УПР2 за 2025, J5
+    krs_breeding:  51_645_454.55, // УПР2 за 2025, K5
   };
 
   const sumFactors = c.factors.reduce((a, x) => a + x.value, 0);
@@ -65,7 +66,7 @@ export function CompareTab() {
         </div>
       </Section>
 
-      <Section title="Мясо по 6 категориям — выручка 2025 vs 2026" accent="compare">
+      <Section title="Мясо и племпродажа — выручка 2025 vs 2026" accent="compare">
         <table className="w-full text-sm">
           <thead className="text-xs uppercase tracking-wider text-muted-foreground">
             <tr className="border-b">
@@ -77,7 +78,7 @@ export function CompareTab() {
           </thead>
           <tbody className="num">
             {c.meatRows.map((m) => {
-              const a = meat2025Map[m.key] ?? 0;
+              const a = meat2025Map[m.key];
               const d = m.revenue - a;
               return (
                 <tr key={m.key} className="border-b border-border/50">

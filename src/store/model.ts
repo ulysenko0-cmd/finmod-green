@@ -1,6 +1,6 @@
 // Зелёная финмодель «Русь 2026» — копия голубой модели.
 // Годовой профиль реализации молока взят из голубой модели и уточнён за ноябрь.
-// Удельная СС молока и данные по мясу взяты из УПР2 за 9 месяцев 2026.
+// Удельная СС молока, ставки по мясу и племпродажа взяты из УПР2 за 9 месяцев 2026.
 
 import { create } from "zustand";
 
@@ -15,17 +15,16 @@ export const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const SOURCE_PERIOD = "9 месяцев 2026";
 export const MODEL_PERIOD = "2026 год";
 export const SOURCE_MILK_COST_PER_KG = 36.802865642008086;
-export const SOURCE_MEAT_REVENUE = 165_307_039.30727273;
-export const SOURCE_MEAT_COST = 214_449_699.35369387;
 
-// 6 категорий мяса
+// Мясо и племенной скот
 export const MEAT_CATEGORIES = [
   { key: "krs_slaughter", name: "КРС (колбасный цех) через убой", note: "Убой, мясо сдаётся в кг" },
   { key: "rm_slaughter",  name: "РМ (колбасный цех) через убой", note: "Разновозрастной молодняк" },
   { key: "krs_live",      name: "КРС в живом весе (живком)", note: "Продажа живьём" },
   { key: "rm_live",       name: "РМ в живом весе (живком)", note: "Продажа живьём" },
   { key: "bulls",         name: "Бычки", note: "Молодняк на откорм/продажу" },
-  { key: "heifers",       name: "Племенной скот (нетели и КРС)", note: "180 нетелей и 20 голов КРС" },
+  { key: "heifers",       name: "Нетели (племпродажа)", note: "Факт УПР2 за 9 месяцев" },
+  { key: "krs_breeding",  name: "КРС (племпродажа)", note: "Факт УПР2 за 9 месяцев" },
 ] as const;
 
 export type MeatKey = typeof MEAT_CATEGORIES[number]["key"];
@@ -143,15 +142,17 @@ const DEFAULT_MILK_YIELD_PER_HEAD =
 const FACT_MILK_PRODUCTION_9M = 3_530 * 7_964.420679886685;
 const MILK_COST_ANNUALIZATION = DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_YIELD_PER_HEAD / FACT_MILK_PRODUCTION_9M;
 
-// Объём, цена и себестоимость сверены с УПР2. Для племенного скота две
-// исходные позиции (нетели и КРС) объединены в одну строку интерфейса.
+// Для мяса вес на голову пересчитан из объёмов голубой модели.
+// Поголовье и удельные ставки остаются по УПР2.
+// Племпродажа: головы, выручка и СС по УПР2 (J/K), вес — лист доходов (L23/L24).
 const DEFAULT_MEAT: Record<MeatKey, MeatRow> = {
-  krs_slaughter: { heads: 136,  weight_per_head: 76_581 / 136,  price_2025: 78.67744874557434,  cost_2025: 177.26885545482222 },
-  rm_slaughter:  { heads: 268,  weight_per_head: 67_748 / 268,  price_2025: 78.67744874557434,  cost_2025: 430.6244618607416 },
-  krs_live:      { heads: 1029, weight_per_head: 591_546 / 1029, price_2025: 140.77265950576964, cost_2025: 134.43890701652955 },
-  rm_live:       { heads: 159,  weight_per_head: 61_750 / 159,  price_2025: 155.31076971659917, cost_2025: 370.1870465803752 },
-  bulls:         { heads: 1183, weight_per_head: 75_896 / 1183, price_2025: 242.81341875724675, cost_2025: 370.1870465803752 },
-  heifers:       { heads: 200,  weight_per_head: 111_923 / 200, price_2025: 381.146778653831,   cost_2025: 368.27786235505033 },
+  krs_slaughter: { heads: 136,  weight_per_head: 88_560 / 136,         price_2025: 78.67744874557434,  cost_2025: 177.26885545482222 },
+  rm_slaughter:  { heads: 268,  weight_per_head: 67_161.410094 / 268,  price_2025: 78.67744874557434,  cost_2025: 430.6244618607416 },
+  krs_live:      { heads: 1029, weight_per_head: 651_240 / 1029,       price_2025: 140.77265950576964, cost_2025: 134.43890701652955 },
+  rm_live:       { heads: 159,  weight_per_head: 67_160.93701704 / 159, price_2025: 155.31076971659917, cost_2025: 370.1870465803752 },
+  bulls:         { heads: 1183, weight_per_head: 96_290.8006616 / 1183, price_2025: 242.81341875724675, cost_2025: 370.1870465803752 },
+  heifers:       { heads: 180,  weight_per_head: 100_694 / 180, price_2025: 38_477_272.72727273 / 100_694, cost_2025: 37_275_614.4683643 / 100_694 },
+  krs_breeding:  { heads: 20,   weight_per_head: 11_229 / 20,   price_2025: 4_181_818.18 / 11_229,        cost_2025: 3_943_148.72 / 11_229 },
 };
 
 const DEFAULT_FAT = [4.12, 3.97, 3.90, 3.95, 3.77, 3.81, 3.5, 3.765, 3.56, 3.8, 3.9, 4];

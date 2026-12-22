@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  SOURCE_MEAT_COST,
-  SOURCE_MEAT_REVENUE,
   SOURCE_MILK_COST_PER_KG,
   calculate,
   useModel,
@@ -39,15 +37,39 @@ describe("green model source reconciliation", () => {
       .toBeCloseTo(result.cost_milk_total, 2);
   });
 
-  it("matches all meat and breeding-stock totals from UPR2", () => {
+  it("uses blue model volumes for the five meat categories", () => {
     const result = calculate(useModel.getState());
 
-    expect(result.revenue_meat_total).toBeCloseTo(SOURCE_MEAT_REVENUE, 2);
-    expect(result.cost_meat_total).toBeCloseTo(SOURCE_MEAT_COST, 2);
-    expect(result.meatRows.reduce((sum, row) => sum + row.volume_kg, 0)).toBeCloseTo(
-      985_444,
-      3,
-    );
+    const expected = [
+      ["krs_slaughter", 88_560],
+      ["rm_slaughter", 67_161.410094],
+      ["krs_live", 651_240],
+      ["rm_live", 67_160.93701704],
+      ["bulls", 96_290.8006616],
+    ] as const;
+    for (const [key, kg] of expected) {
+      expect(result.meatRows.find((row) => row.key === key)?.volume_kg).toBeCloseTo(kg, 6);
+    }
+    expect(result.revenue_meat_total).toBeCloseTo(180_399_156.27, 2);
+    expect(result.cost_meat_total).toBeCloseTo(233_898_748.94, 2);
+  });
+
+  it("splits breeding-stock sales using the actual volumes and sums from UPR2", () => {
+    const { meatRows } = calculate(useModel.getState());
+    const heifers = meatRows.find((row) => row.key === "heifers")!;
+    const cattle = meatRows.find((row) => row.key === "krs_breeding")!;
+
+    expect(heifers.heads).toBe(180);
+    expect(heifers.volume_kg).toBeCloseTo(100_694, 6);
+    expect(heifers.revenue).toBeCloseTo(38_477_272.73, 2);
+    expect(heifers.cost_total).toBeCloseTo(37_275_614.47, 2);
+    expect(cattle.heads).toBe(20);
+    expect(cattle.volume_kg).toBeCloseTo(11_229, 6);
+    expect(cattle.revenue).toBeCloseTo(4_181_818.18, 2);
+    expect(cattle.cost_total).toBeCloseTo(3_943_148.72, 2);
+    expect(heifers.volume_kg + cattle.volume_kg).toBeCloseTo(111_923, 6);
+    expect(heifers.revenue + cattle.revenue).toBeCloseTo(42_659_090.91, 2);
+    expect(heifers.cost_total + cattle.cost_total).toBeCloseTo(41_218_763.19, 2);
   });
 
   it("keeps milk unit cost responsive to production changes", () => {

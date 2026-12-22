@@ -1,8 +1,5 @@
 import {
   MEAT_CATEGORIES,
-  SOURCE_MEAT_COST,
-  SOURCE_MEAT_REVENUE,
-  SOURCE_PERIOD,
   useCalc,
   useModel,
 } from "@/store/model";
@@ -15,12 +12,13 @@ import { Beef, TrendingUp, Coins } from "lucide-react";
 export function MeatTab() {
   const s = useModel();
   const c = useCalc();
+  const totalMeatVolume = c.meatRows.reduce((total, row) => total + row.volume_kg, 0);
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <KpiCard title={`Выручка мяса · ${SOURCE_PERIOD}`} value={fmtMln(c.revenue_meat_total)} subtitle={`Сверка УПР2: ${fmtRub(c.revenue_meat_total - SOURCE_MEAT_REVENUE)} ₽`} icon={<Coins size={26}/>} accent="meat"/>
-        <KpiCard title="СС мяса" value={fmtMln(c.cost_meat_total)} subtitle={`Сверка УПР2: ${fmtRub(c.cost_meat_total - SOURCE_MEAT_COST)} ₽`} icon={<Beef size={26}/>} accent="meat"/>
+        <KpiCard title="Выручка мяса и племпродажи" value={fmtMln(c.revenue_meat_total)} subtitle={`${fmtKg(totalMeatVolume)} кг`} icon={<Coins size={26}/>} accent="meat"/>
+        <KpiCard title="СС мяса и племпродажи" value={fmtMln(c.cost_meat_total)} icon={<Beef size={26}/>} accent="meat"/>
         <KpiCard title="Результат мяса" value={fmtMln(c.result_meat_total)} tone={c.result_meat_total >= 0 ? "positive" : "negative"} icon={<TrendingUp size={26}/>} accent="meat"/>
         <KpiCard title="На 1 кг молока" value={`${fmtPerKg(c.revenue_meat_per_kg - c.cost_meat_per_kg)} ₽/кг`} subtitle={`выр ${fmtPerKg(c.revenue_meat_per_kg)} − СС ${fmtPerKg(c.cost_meat_per_kg)}`} accent="meat"/>
       </div>
@@ -33,8 +31,11 @@ export function MeatTab() {
         </div>
       </Section>
 
-      {/* Пять мясных категорий и объединённая строка племенного скота */}
-      <Section title="Мясо и племенной скот · данные УПР2" accent="meat">
+      <Section
+        title="Мясо и племенной скот"
+        accent="meat"
+        description="Объёмы пяти мясных категорий взяты из голубой модели. Ставки по мясу и племпродажа взяты из УПР2."
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -77,7 +78,9 @@ export function MeatTab() {
                 );
               })}
               <tr className="border-t-2 border-foreground/30 font-bold bg-tab-meat-soft/40">
-                <td className="py-3 px-2" colSpan={7}>ИТОГО</td>
+                <td className="py-3 px-2" colSpan={3}>ИТОГО</td>
+                <td className="py-3 px-2 text-right">{fmtKg(totalMeatVolume)}</td>
+                <td className="py-3 px-2" colSpan={3}></td>
                 <td className="py-3 px-2 text-right">{fmtRub(c.revenue_meat_total)}</td>
                 <td className="py-3 px-2"></td>
                 <td className="py-3 px-2"></td>
