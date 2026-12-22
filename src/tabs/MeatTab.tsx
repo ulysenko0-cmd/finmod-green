@@ -63,13 +63,13 @@ export function MeatTab() {
                       <div className="text-[10px] text-muted-foreground">{cat.note}</div>
                     </td>
                     <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].heads} onChange={(v) => s.setMeatField(m.key, "heads", v)} step={1} inputClassName="pr-2"/></td>
-                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].weight_per_head} onChange={(v) => s.setMeatField(m.key, "weight_per_head", v)} step={1} decimals={2} inputClassName="pr-2"/></td>
+                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].weight_per_head} onChange={(v) => s.setMeatField(m.key, "weight_per_head", v)} step={1} inputClassName="pr-2"/></td>
                     <td className="py-1.5 px-2 text-right text-muted-foreground">{fmtKg(m.volume_kg)}</td>
-                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].price_2025} onChange={(v) => s.setMeatField(m.key, "price_2025", v)} step={1} decimals={2} inputClassName="pr-2"/></td>
+                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].price_2025} onChange={(v) => s.setMeatField(m.key, "price_2025", v)} step={1} inputClassName="pr-2"/></td>
                     <td className="py-1.5 px-2 text-right">{fmtPerKg(m.price_2026)}</td>
                     <td className="py-1.5 px-2 text-right text-muted-foreground">{fmtRub(m.price_per_head)}</td>
                     <td className="py-1.5 px-2 text-right font-medium">{fmtRub(m.revenue)}</td>
-                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].cost_2025} onChange={(v) => s.setMeatField(m.key, "cost_2025", v)} step={1} decimals={2} inputClassName="pr-2"/></td>
+                    <td className="py-1.5 px-1 w-28"><NumberField value={s.meat[m.key].cost_2025} onChange={(v) => s.setMeatField(m.key, "cost_2025", v)} step={1} inputClassName="pr-2"/></td>
                     <td className="py-1.5 px-2 text-right">{fmtPerKg(m.cost_2026)}</td>
                     <td className="py-1.5 px-2 text-right font-medium">{fmtRub(m.cost_total)}</td>
                     <td className={"py-1.5 px-2 text-right font-semibold " + signClass(m.result)}>{fmtRub(m.result)}</td>

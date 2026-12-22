@@ -1,7 +1,7 @@
 import { useModel } from "@/store/model";
 import { Section } from "@/components/Section";
 import { NumberField } from "@/components/NumberField";
-import { fmtRub } from "@/lib/format";
+import { fmtPerKg, fmtRub } from "@/lib/format";
 
 export function InvestTab() {
   const s = useModel();
@@ -41,7 +41,7 @@ export function InvestTab() {
               {fmtRub(purchase_no_vat)} ₽
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              = Плановая закупка с НДС / {s.invest1_vat_coeff}
+              = Плановая закупка с НДС / {fmtPerKg(s.invest1_vat_coeff)}
             </p>
           </div>
           <NumberField

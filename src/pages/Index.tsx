@@ -154,7 +154,7 @@ export default function Index() {
             <div className="hidden md:flex items-center gap-4 text-right">
               <Stat
                 label="Молоко, кг"
-                value={fmtKg(c.total_volume_kg).split(",")[0]}
+                value={fmtKg(c.total_volume_kg)}
                 positive={true}
               />
             </div>

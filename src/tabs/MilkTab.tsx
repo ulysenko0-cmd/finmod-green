@@ -56,8 +56,8 @@ export function MilkTab() {
                     <td className="py-1.5 font-medium">{m}</td>
                     <td className="py-1.5 px-2"><NumberField value={s.price_milk_m[i]} onChange={(x) => s.setPriceMilk(i, x)} step={0.5} suffix="₽"/></td>
                     <td className="py-1.5 px-2"><NumberField value={s.fat_m[i]} onChange={(x) => s.setFat(i, x)} step={0.1} suffix="%"/></td>
-                    <td className="py-1.5 text-right text-emerald-600 font-medium">{mc.fat_premium > 0 ? `+${mc.fat_premium.toFixed(2)}` : "—"}</td>
-                    <td className="py-1.5 text-right font-semibold">{mc.effective_price.toFixed(2)}</td>
+                    <td className="py-1.5 text-right text-emerald-600 font-medium">{mc.fat_premium > 0 ? `+${fmtPerKg(mc.fat_premium)}` : "—"}</td>
+                    <td className="py-1.5 text-right font-semibold">{fmtPerKg(mc.effective_price)}</td>
                     <td className="py-1.5 text-right">{fmtKg(mc.daily)}</td>
                     <td className="py-1.5 text-right text-muted-foreground">{DAYS_IN_MONTH[i]}</td>
                     <td className="py-1.5 text-right">{fmtKg(mc.volume)}</td>
@@ -86,7 +86,7 @@ export function MilkTab() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Товарность, %" value={s.milk_marketability_pct} onChange={(v) => s.setField("milk_marketability_pct", v)} step={0.1} suffix="%"/>
           <NumberField label="Поголовье, голов" value={s.milk_herd_heads} onChange={(v) => s.setField("milk_herd_heads", v)} step={1} suffix="гол"/>
-          <NumberField label="Средний надой, кг/гол. за период" value={s.milk_yield_per_head} onChange={(v) => s.setField("milk_yield_per_head", v)} step={10} decimals={2} suffix="кг"/>
+          <NumberField label="Средний надой, кг/гол. за период" value={s.milk_yield_per_head} onChange={(v) => s.setField("milk_yield_per_head", v)} step={10} suffix="кг"/>
           <NumberField label="Коэф. пересчёта затрат" value={s.cost_milk_coeff} onChange={(v) => s.setField("cost_milk_coeff", v)} step={0.01}/>
           <NumberField label="Корма, ₽ за период" value={s.feed_cost_milk_2025_total} onChange={(v) => s.setField("feed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
           <NumberField label="Постоянные расходы, ₽ за период" value={s.fixed_cost_milk_2025_total} onChange={(v) => s.setField("fixed_cost_milk_2025_total", v)} step={1_000_000} suffix="₽"/>
