@@ -47,7 +47,7 @@ describe("green model source reconciliation", () => {
       .toBeCloseTo(result.cost_milk_total, 2);
   });
 
-  it("uses blue model head counts and volumes and the annual workbook cost for both RM rows", () => {
+  it("uses blue model head counts and volumes and the workbook cost for RM and bulls", () => {
     const result = calculate(useModel.getState());
 
     const expected = [
@@ -55,7 +55,7 @@ describe("green model source reconciliation", () => {
       ["rm_slaughter", 258, 67_161.410094, 368.6356844853],
       ["krs_live", 1206, 651_240, 134.4389070165],
       ["rm_live", 258.63, 67_160.93701704, 368.6356844853],
-      ["bulls", 1727.2, 96_290.8006616, 370.1870465804],
+      ["bulls", 1727.2, 96_290.8006616, 368.6356844853],
     ] as const;
     for (const [key, heads, kg, costPerKg] of expected) {
       const row = result.meatRows.find((item) => item.key === key);
@@ -64,8 +64,8 @@ describe("green model source reconciliation", () => {
       expect(row?.cost_2026).toBeCloseTo(costPerKg, 8);
     }
     expect(result.revenue_meat_total).toBeCloseTo(180_399_156.27, 2);
-    expect(result.cost_meat_total).toBeCloseTo(229_631_304.31, 2);
-    expect(result.result_meat_total).toBeCloseTo(-49_232_148.04, 2);
+    expect(result.cost_meat_total).toBeCloseTo(229_481_922.41, 2);
+    expect(result.result_meat_total).toBeCloseTo(-49_082_766.14, 2);
   });
 
   it("splits breeding-stock sales using the actual volumes and sums from UPR2", () => {
