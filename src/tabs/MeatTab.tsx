@@ -31,11 +31,7 @@ export function MeatTab() {
         </div>
       </Section>
 
-      <Section
-        title="Мясо и племенной скот"
-        accent="meat"
-        description="Головы и килограммы по пяти мясным категориям взяты из голубой модели. СС РМ, бычков и нетелей взята из листа «Молодняк СС» за 12 месяцев. Цены реализации и прочие ставки СС взяты из УПР2 за 9 месяцев."
-      >
+      <Section title="Мясо и племенной скот" accent="meat">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
