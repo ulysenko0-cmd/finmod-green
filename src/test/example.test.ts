@@ -64,11 +64,11 @@ describe("green model source reconciliation", () => {
       expect(row?.cost_2026).toBeCloseTo(costPerKg, 8);
     }
     expect(result.revenue_meat_total).toBeCloseTo(180_399_156.27, 2);
-    expect(result.cost_meat_total).toBeCloseTo(229_481_922.41, 2);
-    expect(result.result_meat_total).toBeCloseTo(-49_082_766.14, 2);
+    expect(result.cost_meat_total).toBeCloseTo(229_325_709.56, 2);
+    expect(result.result_meat_total).toBeCloseTo(-48_926_553.29, 2);
   });
 
-  it("splits breeding-stock sales using the actual volumes and sums from UPR2", () => {
+  it("keeps breeding-stock sales split and uses the RM cost for heifers", () => {
     const { meatRows } = calculate(useModel.getState());
     const heifers = meatRows.find((row) => row.key === "heifers")!;
     const cattle = meatRows.find((row) => row.key === "krs_breeding")!;
@@ -76,14 +76,15 @@ describe("green model source reconciliation", () => {
     expect(heifers.heads).toBe(180);
     expect(heifers.volume_kg).toBeCloseTo(100_694, 6);
     expect(heifers.revenue).toBeCloseTo(38_477_272.73, 2);
-    expect(heifers.cost_total).toBeCloseTo(37_275_614.47, 2);
+    expect(heifers.cost_2026).toBeCloseTo(368.6356844853, 8);
+    expect(heifers.cost_total).toBeCloseTo(37_119_401.61, 2);
     expect(cattle.heads).toBe(20);
     expect(cattle.volume_kg).toBeCloseTo(11_229, 6);
     expect(cattle.revenue).toBeCloseTo(4_181_818.18, 2);
     expect(cattle.cost_total).toBeCloseTo(3_943_148.72, 2);
     expect(heifers.volume_kg + cattle.volume_kg).toBeCloseTo(111_923, 6);
     expect(heifers.revenue + cattle.revenue).toBeCloseTo(42_659_090.91, 2);
-    expect(heifers.cost_total + cattle.cost_total).toBeCloseTo(41_218_763.19, 2);
+    expect(heifers.cost_total + cattle.cost_total).toBeCloseTo(41_062_550.33, 2);
   });
 
   it("keeps milk unit cost responsive to production changes", () => {
