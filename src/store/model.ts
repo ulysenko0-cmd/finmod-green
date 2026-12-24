@@ -195,7 +195,7 @@ const DEFAULT_STATE = {
   invest1_leasing_no_vat: 30_000_000,
   invest1_planned_purchase_with_vat: 50_000_000,
   invest1_vat_coeff: 1.22,
-  invest1_amortization_os: 210_000_000,
+  invest1_amortization_os: 150_000_000,
   invest2_young_costs: 512_000_000,
   invest2_writeoff_current: 450_000_000,
   invest_1_source: "calc" as const,
