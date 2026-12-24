@@ -1,6 +1,6 @@
 // Зелёная финмодель «Русь 2026» — копия голубой модели.
-// Годовой профиль реализации молока взят из голубой модели и уточнён за ноябрь.
-// Затраты на молоко, ставки по мясу и племпродажа основаны на факте за 9 месяцев 2026.
+// Годовой профиль реализации молока взят из голубой модели с уточнениями ноября и декабря.
+// База СС молока взята из годового расчёта. Ставки по мясу и племпродажа берутся из факта за 9 месяцев.
 
 import { create } from "zustand";
 
@@ -50,8 +50,8 @@ export interface ModelState {
   milk_marketability_pct: number;       // товарность: реализация / надой, %
   milk_herd_heads: number;              // постоянное среднегодовое поголовье
   milk_yield_per_head: number;          // средний надой, кг/гол./год
-  feed_cost_milk_2025_total: number;    // годовая оценка кормов по факту УПР2, ₽
-  fixed_cost_milk_2025_total: number;   // годовая оценка постоянных затрат по факту УПР2, ₽
+  feed_cost_milk_2025_total: number;    // годовая база кормов по листу «Молоко сс», ₽
+  fixed_cost_milk_2025_total: number;   // годовая база остальных затрат на молоко, ₽
   cost_milk_coeff: number;
 
   // Мясо
@@ -135,10 +135,12 @@ const DEFAULT_ANNUAL_MILK_SALES = DEFAULT_DAILY_VOLUME.reduce(
 );
 const DEFAULT_MILK_YIELD_PER_HEAD =
   DEFAULT_ANNUAL_MILK_SALES / (DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_MARKETABILITY / 100);
+const DEFAULT_MILK_PRODUCTION_KG = DEFAULT_MILK_HERD_HEADS * DEFAULT_MILK_YIELD_PER_HEAD;
 
-// База за 9 месяцев в сумме равна себестоимости производства без приплода
-// (лист «Молоко СС», C65). Годовой бюджет строится по среднемесячным затратам.
-const MILK_COST_ANNUALIZATION = 12 / 9;
+// «Расчет для зеленой финмодели.xlsx», лист «Молоко сс», столбец C (12 месяцев).
+const SOURCE_MILK_PRODUCTION_COST = 1_359_719_151.1483638; // C7, без приплода
+const SOURCE_MILK_FEED_COST = 630_390_926.2581817; // C5
+const SOURCE_MILK_PRODUCTION_KG = 37_683_178; // C8
 
 // Для мяса головы и вес на голову взяты из голубой модели, удельные ставки — из УПР2.
 // Племпродажа: головы, выручка и СС по УПР2 (J/K), вес — лист доходов (L23/L24).
@@ -166,8 +168,8 @@ const DEFAULT_STATE = {
   milk_marketability_pct: DEFAULT_MILK_MARKETABILITY,
   milk_herd_heads: DEFAULT_MILK_HERD_HEADS,
   milk_yield_per_head: DEFAULT_MILK_YIELD_PER_HEAD,
-  feed_cost_milk_2025_total: 519_666_475.1145764 * MILK_COST_ANNUALIZATION,
-  fixed_cost_milk_2025_total: 515_024_194.705424 * MILK_COST_ANNUALIZATION,
+  feed_cost_milk_2025_total: SOURCE_MILK_FEED_COST,
+  fixed_cost_milk_2025_total: SOURCE_MILK_PRODUCTION_COST - SOURCE_MILK_FEED_COST,
   cost_milk_coeff: 1,
   meat: structuredClone(DEFAULT_MEAT),
   revenue_meat_coeff: 1,
@@ -281,6 +283,7 @@ export interface Calculations {
 
   // СС молока
   cost_milk_2026: number;                // ₽/кг фактического надоя
+  cost_milk_production_kg: number;       // надой для расчёта себестоимости, кг
   cost_milk_total: number;               // СС 1 кг надоя × реализованный объём
   feed_cost_milk_2026_total: number;
   fixed_cost_milk_2026_total: number;
@@ -345,13 +348,12 @@ export function calculate(s: ModelState): Calculations {
   const revenue_milk_total = monthlyBase.reduce((a, m) => a + m.revenue_milk, 0);
   const fat_premium_total = monthlyBase.reduce((a, m) => a + m.fat_premium * m.volume, 0);
 
-  // СС молока: базовые годовые затраты рассчитаны по факту за 9 месяцев.
-  // Годовая СС 1 кг рассчитывается один раз по годовому надою расчётного года.
-  // В результат входит себестоимость реализованного молока: СС 1 кг × реализация.
+  // Базовая СС равна C7 / C8. При изменении сценария надой для СС меняется пропорционально надою модели.
+  const cost_milk_production_kg = SOURCE_MILK_PRODUCTION_KG * (total_production_kg / DEFAULT_MILK_PRODUCTION_KG);
   const feed_cost_milk_2026_total = s.feed_cost_milk_2025_total * s.cost_milk_coeff;
   const fixed_cost_milk_2026_total = s.fixed_cost_milk_2025_total * s.cost_milk_coeff;
   const cost_milk_production_total = feed_cost_milk_2026_total + fixed_cost_milk_2026_total;
-  const cost_milk_2026 = total_production_kg > 0 ? cost_milk_production_total / total_production_kg : 0;
+  const cost_milk_2026 = cost_milk_production_kg > 0 ? cost_milk_production_total / cost_milk_production_kg : 0;
   const cost_milk_total = cost_milk_2026 * total_volume_kg;
 
   // Мясо — по категориям. Логика: голов × вес/гол = объём кг → × цена/СС
@@ -401,7 +403,7 @@ export function calculate(s: ModelState): Calculations {
 
   // Помесячный расчёт — выручка/СС на 1 кг (мясо, субсидии, прочие — константы /кг)
   const monthly: MonthlyCalc[] = monthlyBase.map((m) => {
-    const realizedProductionShare = total_production_kg > 0 ? m.volume / total_production_kg : 0;
+    const realizedProductionShare = cost_milk_production_kg > 0 ? m.volume / cost_milk_production_kg : 0;
     const feed_cost = feed_cost_milk_2026_total * realizedProductionShare;
     const fixed_milk_cost = fixed_cost_milk_2026_total * realizedProductionShare;
     const milk_cost_total = feed_cost + fixed_milk_cost;
@@ -473,6 +475,7 @@ export function calculate(s: ModelState): Calculations {
     revenue_milk_total,
     fat_premium_total,
     cost_milk_2026,
+    cost_milk_production_kg,
     cost_milk_total,
     feed_cost_milk_2026_total,
     fixed_cost_milk_2026_total,

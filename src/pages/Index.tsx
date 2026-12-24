@@ -218,7 +218,7 @@ export default function Index() {
 
       <footer className="border-t border-border/60 mt-8 py-6">
         <div className="container text-center text-xs text-muted-foreground">
-          Зелёная финмодель «Русь 2026» · Годовые объёмы молока и мяса · База СС молока и племпродажа: УПР2, {SOURCE_PERIOD}
+          Зелёная финмодель «Русь 2026» · СС молока по листу «Молоко сс» за 12 месяцев · Племпродажа по УПР2 за {SOURCE_PERIOD}
         </div>
       </footer>
     </main>

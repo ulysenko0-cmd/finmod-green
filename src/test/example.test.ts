@@ -5,17 +5,19 @@ import {
 } from "@/store/model";
 
 describe("green model source reconciliation", () => {
-  it("annualizes nine months of milk production costs before calculating cost per kg", () => {
+  it("uses the twelve-month workbook cost rate with the model's sales volume", () => {
     const result = calculate(useModel.getState());
 
     expect(result.total_volume_kg).toBeCloseTo(36_352_554.157, 3);
     expect(result.total_production_kg).toBeCloseTo(37_284_670.93025641, 3);
+    expect(result.cost_milk_production_kg).toBe(37_683_178);
     expect(result.revenue_milk_total).toBeCloseTo(1_376_788_523.66, 2);
     const annualProductionCost = result.feed_cost_milk_2026_total + result.fixed_cost_milk_2026_total;
-    expect(annualProductionCost).toBeCloseTo(1_034_690_669.82 * 12 / 9, 2);
-    expect(result.cost_milk_2026).toBeCloseTo(37.0014680387, 8);
-    expect(result.cost_milk_total).toBeCloseTo(1_345_097_870.77, 2);
-    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(31_690_652.90, 2);
+    expect(result.feed_cost_milk_2026_total).toBeCloseTo(630_390_926.26, 2);
+    expect(annualProductionCost).toBeCloseTo(1_359_719_151.15, 2);
+    expect(result.cost_milk_2026).toBeCloseTo(36.0829214338, 8);
+    expect(result.cost_milk_total).toBeCloseTo(1_311_706_355.56, 2);
+    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(65_082_168.10, 2);
   });
 
   it("includes all months and uses the confirmed November and December inputs", () => {
@@ -35,6 +37,7 @@ describe("green model source reconciliation", () => {
     expect(december.daily).toBeCloseTo(106_000, 6);
     expect(december.effective_price).toBeCloseTo(40.20, 2);
     expect(december.volume).toBeCloseTo(3_286_000, 2);
+    expect(december.milk_cost_total).toBeCloseTo(118_568_479.83, 2);
     expect(result.monthly.reduce((sum, month) => sum + month.milk_cost_total, 0))
       .toBeCloseTo(result.cost_milk_total, 2);
   });
@@ -84,7 +87,7 @@ describe("green model source reconciliation", () => {
       milk_yield_per_head: state.milk_yield_per_head * 0.9,
     });
 
-    expect(lowerYield.cost_milk_2026).toBeGreaterThan(baseline.cost_milk_2026);
+    expect(lowerYield.cost_milk_2026).toBeCloseTo(baseline.cost_milk_2026 / 0.9, 8);
     expect(lowerYield.feed_cost_milk_2026_total).toBeCloseTo(
       baseline.feed_cost_milk_2026_total,
       2,

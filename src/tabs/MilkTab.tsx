@@ -78,7 +78,7 @@ export function MilkTab() {
       </Section>
 
       <Section title="Параметры себестоимости молока" accent="milk"
-        description="Годовые затраты на производство молока равны факту за 9 месяцев без затрат на приплод × 12 ÷ 9. Себестоимость 1 кг равна годовым затратам ÷ годовой надой.">
+        description="Годовые затраты без приплода и базовый надой для расчёта себестоимости взяты из листа «Молоко сс» за 12 месяцев. При изменении надоя модели надой для себестоимости меняется пропорционально.">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Товарность, %" value={s.milk_marketability_pct} onChange={(v) => s.setField("milk_marketability_pct", v)} step={0.1} suffix="%"/>
           <NumberField label="Поголовье, голов" value={s.milk_herd_heads} onChange={(v) => s.setField("milk_herd_heads", v)} step={1} suffix="гол"/>
@@ -89,9 +89,9 @@ export function MilkTab() {
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <CostCard label="Корма 2026" value={c.feed_cost_milk_2026_total} note={`${fmtPerKg(c.feed_cost_milk_2026_total / Math.max(c.total_production_kg, 1))} ₽/кг произведённого молока`}/>
+          <CostCard label="Корма 2026" value={c.feed_cost_milk_2026_total} note={`${fmtPerKg(c.cost_milk_production_kg > 0 ? c.feed_cost_milk_2026_total / c.cost_milk_production_kg : 0)} ₽/кг произведённого молока`}/>
           <CostCard label="Постоянные расходы 2026" value={c.fixed_cost_milk_2026_total} note="не зависят от надоя и поголовья"/>
-          <CostCard label="СС произведённого молока" value={c.feed_cost_milk_2026_total + c.fixed_cost_milk_2026_total} note={`${fmtPerKg(c.cost_milk_2026)} ₽/кг фактического надоя`} strong/>
+          <CostCard label="СС произведённого молока" value={c.feed_cost_milk_2026_total + c.fixed_cost_milk_2026_total} note={`${fmtPerKg(c.cost_milk_2026)} ₽/кг при надое для СС ${fmtKg(c.cost_milk_production_kg)} кг`} strong/>
         </div>
       </Section>
     </div>
