@@ -102,6 +102,21 @@ describe("green model source reconciliation", () => {
     );
   });
 
+  it("applies inflation independently to other expenses and overhead", () => {
+    const state = useModel.getState();
+    const baseline = calculate(state);
+    expect(baseline.oxr_2026).toBeCloseTo(33_506_794.33, 2);
+    expect(baseline.other_costs_2026).toBe(baseline.other_costs_2025_per_kg);
+
+    const higherOtherCosts = calculate({ ...state, inflation_other_coeff: 1.2 });
+    expect(higherOtherCosts.other_costs_2026).toBeCloseTo(baseline.other_costs_2026 * 1.2, 8);
+    expect(higherOtherCosts.oxr_2026).toBe(baseline.oxr_2026);
+
+    const unadjustedOverhead = calculate({ ...state, inflation_oxr_coeff: 1 });
+    expect(unadjustedOverhead.oxr_2026).toBe(state.oxr_2025);
+    expect(unadjustedOverhead.other_costs_2026).toBe(baseline.other_costs_2026);
+  });
+
   it("keeps the factor bridge reconciled", () => {
     const result = calculate(useModel.getState());
     const factorTotal = result.factors.reduce((sum, factor) => sum + factor.value, 0);

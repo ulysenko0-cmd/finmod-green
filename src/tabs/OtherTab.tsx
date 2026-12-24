@@ -58,7 +58,7 @@ export function OtherTab() {
             <p className="text-base font-bold num text-tab-other">{fmtRub(c.other_costs_2025_total)} ₽</p>
             <p className="text-xs text-muted-foreground">{fmtPerKg(c.other_costs_2025_per_kg)} ₽/кг молока</p>
           </div>
-          <NumberField label="К инфляции прочих и общехозяйственных расходов" value={s.inflation_other_coeff} onChange={(v) => s.setField("inflation_other_coeff", v)} step={0.01}/>
+          <NumberField label="Коэффициент инфляции прочих расходов" value={s.inflation_other_coeff} onChange={(v) => s.setField("inflation_other_coeff", v)} step={0.01}/>
           <div className="rounded-lg border bg-tab-other-soft p-4">
             <p className="text-xs uppercase text-muted-foreground">Прочие расходы 2026</p>
             <p className="text-xl font-bold num text-tab-other">{fmtPerKg(c.other_costs_2026)} ₽/кг</p>
@@ -67,8 +67,9 @@ export function OtherTab() {
       </Section>
 
       <Section title="Общехозяйственные расходы" accent="other">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <NumberField label="Общехозяйственные расходы 2025, ₽/год" value={s.oxr_2025} onChange={(v) => s.setField("oxr_2025", v)} step={100_000} suffix="₽"/>
+          <NumberField label="Коэффициент инфляции ОХР" value={s.inflation_oxr_coeff} onChange={(v) => s.setField("inflation_oxr_coeff", v)} step={0.001} decimalPlaces={3}/>
           <div className="rounded-lg border bg-tab-other-soft p-4">
             <p className="text-xs uppercase text-muted-foreground">Общехозяйственные расходы 2026</p>
             <p className="text-xl font-bold num text-tab-other">{fmtRub(c.oxr_2026)} ₽</p>

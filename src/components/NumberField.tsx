@@ -9,16 +9,17 @@ interface NumberFieldProps {
   onChange: (v: number) => void;
   suffix?: string;
   step?: number;
+  decimalPlaces?: number;
   className?: string;
   inputClassName?: string;
   hint?: string;
 }
 
 /** Форматирование числа с разделителями разрядов (пробел) и запятой как десятичный разделитель. */
-const formatDisplay = (n: number): string => {
+const formatDisplay = (n: number, decimalPlaces: number): string => {
   if (!Number.isFinite(n)) return "";
   const abs = Math.abs(n);
-  const fixed = abs.toFixed(2);
+  const fixed = abs.toFixed(decimalPlaces);
   const [intPart, decPart] = fixed.split(".");
   const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const sign = n < 0 ? "−" : "";
@@ -39,15 +40,15 @@ const parseInput = (s: string): number => {
 
 /** Числовое поле ввода с локализацией. Хранит число; отображает с разделителями разрядов. */
 export function NumberField({
-  label, value, onChange, suffix, step: _step, className, inputClassName, hint,
+  label, value, onChange, suffix, step: _step, decimalPlaces = 2, className, inputClassName, hint,
 }: NumberFieldProps) {
   const [focused, setFocused] = useState(false);
-  const [draft, setDraft] = useState<string>(formatDisplay(value));
+  const [draft, setDraft] = useState<string>(formatDisplay(value, decimalPlaces));
 
   // Синхронизация при внешнем изменении value (когда поле не в фокусе)
   useEffect(() => {
-    if (!focused) setDraft(formatDisplay(value));
-  }, [value, focused]);
+    if (!focused) setDraft(formatDisplay(value, decimalPlaces));
+  }, [value, focused, decimalPlaces]);
 
   return (
     <div className={cn("space-y-1.5", className)}>
@@ -65,7 +66,7 @@ export function NumberField({
           }}
           onBlur={() => {
             setFocused(false);
-            setDraft(formatDisplay(value));
+            setDraft(formatDisplay(value, decimalPlaces));
           }}
           className={cn("num text-right pr-12 h-9", inputClassName)}
         />

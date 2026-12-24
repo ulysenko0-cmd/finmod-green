@@ -78,6 +78,7 @@ export interface ModelState {
   };
   inflation_other_coeff: number;
   oxr_2025: number;
+  inflation_oxr_coeff: number;
 
   // Инвестиции
   invest_1_fixed_assets: number;
@@ -187,6 +188,7 @@ const DEFAULT_STATE = {
   },
   inflation_other_coeff: 1,
   oxr_2025: 31_461_778.71,
+  inflation_oxr_coeff: 1.065,
   invest_1_fixed_assets: 70_000_000,
   invest_2_young_cattle: 50_000_000,
   invest_3_credit: 88_612_341,
@@ -393,7 +395,7 @@ export function calculate(s: ModelState): Calculations {
     ? other_costs_2025_total / s.fact_2025.volume_kg
     : 0;
   const other_costs_2026 = other_costs_2025_per_kg * s.inflation_other_coeff;
-  const oxr_2026 = s.oxr_2025 * s.inflation_other_coeff;
+  const oxr_2026 = s.oxr_2025 * s.inflation_oxr_coeff;
   const oxr_per_kg = total_volume_kg > 0 ? oxr_2026 / total_volume_kg : 0;
 
   // Помесячный расчёт — выручка/СС на 1 кг (мясо, субсидии, прочие — константы /кг)
