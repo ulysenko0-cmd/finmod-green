@@ -70,7 +70,7 @@ export function MilkTab() {
                 <td className="py-3 text-right">{fmtKg(c.total_volume_kg)}</td>
                 <td className="py-3 text-right">{fmtRub(c.revenue_milk_total)}</td>
                 <td className="py-3 text-right">{fmtRub(c.cost_milk_total)}</td>
-                <td className={`py-3 text-right ${c.revenue_milk_total - c.cost_milk_total >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{fmtRub(c.revenue_milk_total - c.cost_milk_total)}</td>
+                <td className={`py-3 text-right ${c.result_milk >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{fmtRub(c.result_milk)}</td>
               </tr>
             </tbody>
           </table>

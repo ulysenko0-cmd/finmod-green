@@ -1,4 +1,4 @@
-import { type MeatKey, useCalc, useModel } from "@/store/model";
+import { useCalc, useModel } from "@/store/model";
 import { Section } from "@/components/Section";
 import { fmtMln, fmtPct, fmtRub, signClass } from "@/lib/format";
 
@@ -10,28 +10,18 @@ export function CompareTab() {
   const rows = [
     { name: "Реализация молока, кг", a: f.volume_kg, b: c.total_volume_kg },
     { name: "Фактический надой, кг", a: f.production_volume_kg, b: c.total_production_kg },
-    { name: "Выручка молока, ₽", a: 1_582_915_234, b: c.revenue_milk_total },
-    { name: "Выручка мяса (всего), ₽", a: f.revenue_meat_total, b: c.revenue_meat_total },
+    { name: "Выручка молока, ₽", a: f.revenue_milk_total, b: c.revenue_milk_total },
+    { name: "Выручка мяса (всего), ₽", a: c.fact_2025_revenue_meat_total, b: c.revenue_meat_total },
     { name: "Субсидии, ₽", a: f.subsidies, b: s.subsidies_2026_total },
     { name: "Прочие доходы, ₽", a: f.other_revenue, b: c.other_revenue_total },
     { name: "СС реализованного молока, ₽", a: f.cost_milk_total, b: c.cost_milk_total },
     { name: "СС мяса (всего), ₽", a: f.cost_meat_total, b: c.cost_meat_total },
     { name: "Прочие + общехозяйственные расходы, ₽", a: f.other_costs_total, b: c.total_other_costs_money },
-    { name: "Результат производства, ₽", a: f.result_production, b: c.result_production, bold: true },
+    { name: "Результат производства, ₽", a: c.fact_2025_result_production, b: c.result_production, bold: true },
   ];
 
-  // Выручка 2025 по категориям мяса и племпродажи.
-  const meat2025Map: Record<MeatKey, number> = {
-    krs_slaughter: 9_852_315.66,
-    rm_slaughter:  7_444_567.20,
-    krs_live:      93_168_138.23,
-    rm_live:       10_287_373.64,
-    bulls:         17_532_940.91,
-    heifers:       51_372_727.28, // УПР2 за 2025, J5
-    krs_breeding:  51_645_454.55, // УПР2 за 2025, K5
-  };
-
   const sumFactors = c.factors.reduce((a, x) => a + x.value, 0);
+  const meatRevenueChange = c.revenue_meat_total - c.fact_2025_revenue_meat_total;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -78,7 +68,7 @@ export function CompareTab() {
           </thead>
           <tbody className="num">
             {c.meatRows.map((m) => {
-              const a = meat2025Map[m.key];
+              const a = f.revenue_meat_by_category[m.key];
               const d = m.revenue - a;
               return (
                 <tr key={m.key} className="border-b border-border/50">
@@ -89,6 +79,12 @@ export function CompareTab() {
                 </tr>
               );
             })}
+            <tr className="border-t-2 border-foreground/30 font-bold">
+              <td className="py-3">Итого</td>
+              <td className="py-3 text-right">{fmtRub(c.fact_2025_revenue_meat_total)}</td>
+              <td className="py-3 text-right">{fmtRub(c.revenue_meat_total)}</td>
+              <td className={"py-3 text-right " + signClass(meatRevenueChange)}>{fmtRub(meatRevenueChange)}</td>
+            </tr>
           </tbody>
         </table>
       </Section>

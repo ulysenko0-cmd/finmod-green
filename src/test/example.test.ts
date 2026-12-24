@@ -117,10 +117,44 @@ describe("green model source reconciliation", () => {
     expect(unadjustedOverhead.other_costs_2026).toBe(baseline.other_costs_2026);
   });
 
-  it("keeps the factor bridge reconciled", () => {
-    const result = calculate(useModel.getState());
-    const factorTotal = result.factors.reduce((sum, factor) => sum + factor.value, 0);
+  it.each([
+    ["with the approved assumptions", {}],
+    ["with a larger herd", { milk_herd_heads: 4_000 }],
+    ["with no milk sales", { milk_marketability_pct: 0 }],
+  ] as const)("reconciles annual and monthly results %s", (_, overrides) => {
+    const state = { ...useModel.getState(), ...overrides };
+    const result = calculate(state);
+    const totalIncome = result.revenue_milk_total + result.revenue_meat_total + state.subsidies_2026_total + result.other_revenue_total;
+    const totalCosts = result.cost_milk_total + result.cost_meat_total + result.total_other_costs_money;
+    const sumMonths = result.monthly.reduce((sum, month) => sum + month.result, 0);
 
-    expect(factorTotal).toBeCloseTo(result.result_production, 2);
+    expect(result.result_milk).toBeCloseTo(result.revenue_milk_total - result.cost_milk_total, 2);
+    expect(result.result_production).toBeCloseTo(totalIncome - totalCosts, 2);
+    expect(sumMonths).toBeCloseTo(result.result_production, 2);
+    expect(result.result_after_invest).toBeCloseTo(sumMonths - result.total_investments, 2);
+    expect(result.factors.reduce((sum, factor) => sum + factor.value, 0)).toBeCloseTo(sumMonths, 2);
+  });
+
+  it("calculates the comparison base from 2025 sales revenue and cost", () => {
+    const state = useModel.getState();
+    const result = calculate(state);
+    expect(state.fact_2025.revenue_milk_total).toBe(1_582_849_616.30);
+    expect(state.fact_2025.cost_milk_total).toBe(1_370_725_180.73);
+    expect(result.fact_2025_revenue_meat_total).toBeCloseTo(241_303_517.47, 2);
+    expect(result.fact_2025_result_production).toBeCloseTo(214_164_784.91, 2);
+    expect(result.factors[0].value).toBe(result.fact_2025_result_production);
+  });
+
+  it("uses the selected investment source and exact planned depreciation", () => {
+    const state = useModel.getState();
+    const result = calculate(state);
+    expect(state.invest1_amortization_os).toBe(150_000_000);
+    expect(result.invest_1_purchase_no_vat).toBeCloseTo(40_983_606.56, 2);
+    expect(result.invest_1_fixed_assets_calc).toBeCloseTo(-79_016_393.44, 2);
+    expect(result.invest_2_young_cattle_calc).toBe(62_000_000);
+    expect(result.total_investments).toBeCloseTo(71_595_947.56, 2);
+
+    const manual = calculate({ ...state, invest_1_source: "manual", invest_2_source: "manual" });
+    expect(manual.total_investments).toBe(state.invest_1_fixed_assets + state.invest_2_young_cattle + state.invest_3_credit);
   });
 });

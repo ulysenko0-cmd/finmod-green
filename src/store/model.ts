@@ -103,15 +103,13 @@ export interface ModelState {
   fact_2025: {
     volume_kg: number;
     production_volume_kg: number;
-    price_milk: number;          // средняя руб/кг
-    cost_milk: number;           // руб/кг
+    revenue_milk_total: number;
     cost_milk_total: number;
-    revenue_meat_total: number;
+    revenue_meat_by_category: Record<MeatKey, number>;
     cost_meat_total: number;
     subsidies: number;
     other_revenue: number;
     other_costs_total: number;   // прочие + ОХР, руб
-    result_production: number;
   };
 
   // Setters
@@ -203,15 +201,21 @@ const DEFAULT_STATE = {
   fact_2025: {
     volume_kg: 35_555_149,
     production_volume_kg: 36_711_107,
-    price_milk: 44.52,                // 1 582 915 233.48 / 35 555 149
-    cost_milk: 38.55,
-    cost_milk_total: 1_438_899_498.57, // лист «Молоко СС»
-    revenue_meat_total: 241_303_517.47,
-    cost_meat_total: 305_898_295.84,  // лист «Сравнение»: мясо + племпродажа СС
+    revenue_milk_total: 1_582_849_616.30, // «ИТОГИ модели_УПР2», B5
+    cost_milk_total: 1_370_725_180.73, // «Молоко СС», C67, себестоимость продаж
+    revenue_meat_by_category: { // «ИТОГИ модели_УПР2», D5:H5 и J5:K5
+      krs_slaughter: 9_852_315.66,
+      rm_slaughter: 7_444_567.20,
+      krs_live: 93_168_138.23,
+      rm_live: 10_287_373.64,
+      bulls: 17_532_940.91,
+      heifers: 51_372_727.28,
+      krs_breeding: 51_645_454.55,
+    },
+    cost_meat_total: 305_898_295.84, // «ИТОГИ модели_УПР2», C17 + I17
     subsidies: 125_003_628.55,
     other_revenue: 28_122_896.86,
     other_costs_total: 86_491_397.70, // прочие 55 029 618.99 + ОХР 31 461 778.71
-    result_production: 214_304_588.87,
   },
 };
 
@@ -278,6 +282,7 @@ export interface Calculations {
   total_volume_kg: number;       // реализация, кг
   total_production_kg: number;   // фактический надой, кг
   revenue_milk_total: number;
+  avg_milk_price: number;
   fat_premium_total: number;  // суммарная надбавка за жир за год, ₽
 
   // СС молока
@@ -308,14 +313,17 @@ export interface Calculations {
   // Итоги
   avg_revenue_per_kg: number;
   avg_cost_per_kg: number;
-  result_milk: number;          // Σ result_m
+  result_milk: number;
   result_production: number;
   total_investments: number;
+  invest_1_purchase_no_vat: number;
   invest_1_fixed_assets_calc: number;
   invest_2_young_cattle_calc: number;
   result_after_invest: number;
 
   // Факторный анализ
+  fact_2025_revenue_meat_total: number;
+  fact_2025_result_production: number;
   factors: { name: string; value: number }[];
 }
 
@@ -341,9 +349,10 @@ export function calculate(s: ModelState): Calculations {
       : Math.max(0, premiumOverride);
     const effective_price = price + fat_premium;
     const revenue_milk = effective_price * volume;
-    return { i, price, fat, fat_premium, effective_price, daily, days, volume, production_volume, revenue_milk };
+    return { i, price, fat, fat_premium, effective_price, daily, days, volume, production_volume, revenue_milk, seasonalShare };
   });
   const revenue_milk_total = monthlyBase.reduce((a, m) => a + m.revenue_milk, 0);
+  const avg_milk_price = total_volume_kg > 0 ? revenue_milk_total / total_volume_kg : 0;
   const fat_premium_total = monthlyBase.reduce((a, m) => a + m.fat_premium * m.volume, 0);
 
   // Базовая СС равна C7 / C8. При изменении сценария используется текущий годовой надой.
@@ -397,8 +406,12 @@ export function calculate(s: ModelState): Calculations {
   const other_costs_2026 = other_costs_2025_per_kg * s.inflation_other_coeff;
   const oxr_2026 = s.oxr_2025 * s.inflation_oxr_coeff;
   const oxr_per_kg = total_volume_kg > 0 ? oxr_2026 / total_volume_kg : 0;
+  const total_other_costs_money = other_costs_2026 * total_volume_kg + oxr_2026;
+  const result_milk = revenue_milk_total - cost_milk_total;
+  const annual_non_milk_result = result_meat_total + s.subsidies_2026_total + other_revenue_total - oxr_2026;
+  const result_production = result_milk + annual_non_milk_result - other_costs_2026 * total_volume_kg;
 
-  // Помесячный расчёт — выручка/СС на 1 кг (мясо, субсидии, прочие — константы /кг)
+  // Годовые статьи распределяются по сезонным долям, в том числе при нулевой реализации молока.
   const monthly: MonthlyCalc[] = monthlyBase.map((m) => {
     const realizedProductionShare = total_production_kg > 0 ? m.volume / total_production_kg : 0;
     const feed_cost = feed_cost_milk_2026_total * realizedProductionShare;
@@ -426,39 +439,41 @@ export function calculate(s: ModelState): Calculations {
       revenue_per_kg,
       cost_per_kg,
       margin_per_kg,
-      result: margin_per_kg * m.volume,
+      result: m.revenue_milk - milk_cost_total + annual_non_milk_result * m.seasonalShare - other_costs_2026 * m.volume,
     };
   });
 
-  // Помесячный результат уже включает мясо/субсидии/прочее (через /кг),
-  // поэтому это и есть общий результат производства, а не только молока.
-  const result_milk = monthly.reduce((a, x) => a + x.result, 0);
-  const result_production = result_milk;
-  const invest1_purchase_no_vat = s.invest1_vat_coeff > 0 ? s.invest1_planned_purchase_with_vat / s.invest1_vat_coeff : 0;
-  const invest_1_fixed_assets_calc = s.invest1_leasing_no_vat + invest1_purchase_no_vat - s.invest1_amortization_os;
+  const invest_1_purchase_no_vat = s.invest1_vat_coeff > 0 ? s.invest1_planned_purchase_with_vat / s.invest1_vat_coeff : 0;
+  const invest_1_fixed_assets_calc = s.invest1_leasing_no_vat + invest_1_purchase_no_vat - s.invest1_amortization_os;
   const invest_2_young_cattle_calc = s.invest2_young_costs - s.invest2_writeoff_current;
   const invest_1_effective = s.invest_1_source === "manual" ? s.invest_1_fixed_assets : invest_1_fixed_assets_calc;
   const invest_2_effective = s.invest_2_source === "manual" ? s.invest_2_young_cattle : invest_2_young_cattle_calc;
   const total_investments = invest_1_effective + invest_2_effective + s.invest_3_credit;
   const result_after_invest = result_production - total_investments;
 
-  const total_other_costs_money = other_costs_2026 * total_volume_kg + oxr_2026;
-
-  const avg_revenue_per_kg =
-    (revenue_milk_total + revenue_meat_total + s.subsidies_2026_total + other_revenue_total) /
-    (total_volume_kg || 1);
-  const avg_cost_per_kg =
-    (cost_milk_total + cost_meat_total + total_other_costs_money) / (total_volume_kg || 1);
+  const avg_revenue_per_kg = total_volume_kg > 0
+    ? (revenue_milk_total + revenue_meat_total + s.subsidies_2026_total + other_revenue_total) / total_volume_kg
+    : 0;
+  const avg_cost_per_kg = total_volume_kg > 0
+    ? (cost_milk_total + cost_meat_total + total_other_costs_money) / total_volume_kg
+    : 0;
 
   // --- Факторный анализ: мост 2025 → 2026 ---
   const f = s.fact_2025;
-  const avg_price_milk_2026 = revenue_milk_total / (total_volume_kg || 1);
+  const fact_2025_revenue_meat_total = Object.values(f.revenue_meat_by_category).reduce((sum, revenue) => sum + revenue, 0);
+  const fact_2025_milk_result = f.revenue_milk_total - f.cost_milk_total;
+  const fact_2025_result_production = fact_2025_milk_result + fact_2025_revenue_meat_total
+    - f.cost_meat_total + f.subsidies + f.other_revenue - f.other_costs_total;
+  const fact_2025_milk_price_per_kg = f.volume_kg > 0 ? f.revenue_milk_total / f.volume_kg : 0;
+  const fact_2025_milk_cost_per_kg = f.volume_kg > 0 ? f.cost_milk_total / f.volume_kg : 0;
+  const milk_revenue_at_2025_price = fact_2025_milk_price_per_kg * total_volume_kg;
+  const milk_cost_at_2025_rate = fact_2025_milk_cost_per_kg * total_volume_kg;
   const factors = [
-    { name: "Результат 2025 (база)", value: f.result_production },
-    { name: "Δ Цена молока",         value: (avg_price_milk_2026 - f.price_milk) * total_volume_kg },
-    { name: "Δ Объём молока",        value: (total_volume_kg - f.volume_kg) * (f.price_milk - f.cost_milk) },
-    { name: "Δ СС молока",           value: -(cost_milk_total - f.cost_milk * total_volume_kg) },
-    { name: "Δ Выручка мяса",        value: revenue_meat_total - f.revenue_meat_total },
+    { name: "Результат 2025 (база)", value: fact_2025_result_production },
+    { name: "Δ Цена молока",         value: revenue_milk_total - milk_revenue_at_2025_price },
+    { name: "Δ Объём молока",        value: milk_revenue_at_2025_price - milk_cost_at_2025_rate - fact_2025_milk_result },
+    { name: "Δ СС молока",           value: milk_cost_at_2025_rate - cost_milk_total },
+    { name: "Δ Выручка мяса",        value: revenue_meat_total - fact_2025_revenue_meat_total },
     { name: "Δ СС мяса",             value: -(cost_meat_total - f.cost_meat_total) },
     { name: "Δ Субсидии",            value: s.subsidies_2026_total - f.subsidies },
     { name: "Δ Прочие доходы",       value: other_revenue_total - f.other_revenue },
@@ -470,6 +485,7 @@ export function calculate(s: ModelState): Calculations {
     total_volume_kg,
     total_production_kg,
     revenue_milk_total,
+    avg_milk_price,
     fat_premium_total,
     cost_milk_2026,
     cost_milk_total,
@@ -495,9 +511,12 @@ export function calculate(s: ModelState): Calculations {
     result_milk,
     result_production,
     total_investments,
+    invest_1_purchase_no_vat,
     invest_1_fixed_assets_calc,
     invest_2_young_cattle_calc,
     result_after_invest,
+    fact_2025_revenue_meat_total,
+    fact_2025_result_production,
     factors,
   };
 }
