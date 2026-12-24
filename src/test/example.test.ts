@@ -5,39 +5,44 @@ import {
 } from "@/store/model";
 
 describe("green model source reconciliation", () => {
-  it("uses the twelve-month workbook cost rate with the model's sales volume", () => {
-    const result = calculate(useModel.getState());
+  it("uses the twelve-month workbook production, marketability and cost rate", () => {
+    const state = useModel.getState();
+    const result = calculate(state);
 
-    expect(result.total_volume_kg).toBeCloseTo(36_352_554.157, 3);
-    expect(result.total_production_kg).toBeCloseTo(37_284_670.93025641, 3);
-    expect(result.cost_milk_production_kg).toBe(37_683_178);
-    expect(result.revenue_milk_total).toBeCloseTo(1_376_788_523.66, 2);
+    expect(state.milk_marketability_pct).toBeCloseTo(96.5168330548, 8);
+    expect(state.milk_yield_per_head).toBeCloseTo(37_683_178 / 3_689, 8);
+    expect(result.total_volume_kg).toBeCloseTo(36_370_610, 3);
+    expect(result.total_production_kg).toBeCloseTo(37_683_178, 3);
+    expect(result.revenue_milk_total).toBeCloseTo(1_377_472_356.70, 2);
     const annualProductionCost = result.feed_cost_milk_2026_total + result.fixed_cost_milk_2026_total;
     expect(result.feed_cost_milk_2026_total).toBeCloseTo(630_390_926.26, 2);
     expect(annualProductionCost).toBeCloseTo(1_359_719_151.15, 2);
     expect(result.cost_milk_2026).toBeCloseTo(36.0829214338, 8);
-    expect(result.cost_milk_total).toBeCloseTo(1_311_706_355.56, 2);
-    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(65_082_168.10, 2);
+    expect(result.cost_milk_total).toBeCloseTo(1_312_357_863.13, 2);
+    expect(result.revenue_milk_total - result.cost_milk_total).toBeCloseTo(65_114_493.57, 2);
   });
 
-  it("includes all months and uses the confirmed November and December inputs", () => {
-    const result = calculate(useModel.getState());
+  it("distributes the workbook sales volume using the agreed monthly profile", () => {
+    const state = useModel.getState();
+    const result = calculate(state);
     const [october, november, december] = result.monthly.slice(9);
+    const volumeScale = 36_370_610 / 36_352_554.157;
 
     expect(result.monthly.filter((month) => month.volume > 0)).toHaveLength(12);
-    expect(october.volume).toBeCloseTo(2_953_000, 2);
-    expect(october.revenue_milk).toBeCloseTo(113_323_604.86, 2);
+    expect(october.volume).toBeCloseTo(2_953_000 * volumeScale, 2);
+    expect(october.effective_price).toBeCloseTo(38.3757551168, 8);
     expect(november.price).toBe(36);
     expect(november.fat).toBe(3.9);
     expect(november.fat_premium).toBeCloseTo(3.24, 8);
     expect(november.effective_price).toBeCloseTo(39.24, 8);
-    expect(november.daily).toBeCloseTo(99_546.20, 6);
-    expect(november.volume).toBeCloseTo(2_986_386, 2);
-    expect(november.revenue_milk).toBeCloseTo(117_185_786.64, 2);
-    expect(december.daily).toBeCloseTo(106_000, 6);
+    expect(november.daily).toBeCloseTo(99_546.20 * volumeScale, 6);
+    expect(november.volume).toBeCloseTo(2_986_386 * volumeScale, 2);
+    expect(november.revenue_milk).toBeCloseTo(117_243_991.30, 2);
+    expect(state.daily_volume_m[11]).toBe(106_000);
+    expect(december.daily).toBeCloseTo(106_000 * volumeScale, 6);
     expect(december.effective_price).toBeCloseTo(40.20, 2);
-    expect(december.volume).toBeCloseTo(3_286_000, 2);
-    expect(december.milk_cost_total).toBeCloseTo(118_568_479.83, 2);
+    expect(december.volume).toBeCloseTo(3_286_000 * volumeScale, 2);
+    expect(december.milk_cost_total).toBeCloseTo(118_627_371.26, 2);
     expect(result.monthly.reduce((sum, month) => sum + month.milk_cost_total, 0))
       .toBeCloseTo(result.cost_milk_total, 2);
   });
